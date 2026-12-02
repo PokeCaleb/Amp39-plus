@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_extra">\n\n• yt-dlp (lectura y descarga de enlaces): licencia Unlicense.\nhttps://github.com/yt-dlp/yt-dlp\n\n• youtubedl-android (adaptación para Android que usa Seal): GPL-3.0.\nhttps://github.com/JunkFood02/youtubedl-android\n\n• FFmpeg (conversión de audio y video): LGPL o GPL, según la compilación incluida.\n\nEsta variante de Amp39 se distribuye bajo GPL-3.0 y su código fuente es público.</string>
+</resources>

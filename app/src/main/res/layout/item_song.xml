@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/songItemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="4dp"
+    android:layout_marginVertical="2dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:minHeight="80dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="4dp"
+    android:paddingVertical="8dp"
+    android:background="@drawable/bg_song_card"
+    android:foreground="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:tag="songCard">
+
+    <!-- Drag handle (visible only in playlist reorder mode) -->
+    <ImageView
+        android:id="@+id/ivDragHandle"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="8dp"
+        android:src="@drawable/ic_drag_handle"
+        android:visibility="gone"
+        android:contentDescription="Arrastrar"
+        android:tag="secondaryIcon" />
+
+    <!-- Carátula completa dentro de un espacio fijo (ver CoverLoader) -->
+    <ImageView
+        android:id="@+id/ivSongCover"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:src="@drawable/ic_default_album_art"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no" />
+
+    <!-- Título, artista y duración -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="4dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvSongTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Título de la canción"
+            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textStyle="bold"
+            android:tag="primaryText" />
+
+        <TextView
+            android:id="@+id/tvSongArtist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Artista"
+            android:textSize="12sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:tag="secondaryText" />
+
+        <TextView
+            android:id="@+id/tvSongDuration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:alpha="0.75"
+            android:text="0:00"
+            android:textSize="12sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:tag="secondaryText" />
+
+    </LinearLayout>
+
+    <!-- Favorite heart button -->
+    <ImageButton
+        android:id="@+id/btnFavorite"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Favorito"
+        android:src="@drawable/ic_heart_outline"
+        android:scaleType="fitCenter"
+        android:padding="11dp"
+        android:tag="accentIcon" />
+
+    <!-- More options -->
+    <ImageButton
+        android:id="@+id/btnMore"
+        android:layout_width="40dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Más opciones"
+        android:src="@drawable/ic_more_vert"
+        android:tint="?attr/colorOnSurfaceVariant"
+        android:tag="secondaryIcon" />
+
+</LinearLayout>

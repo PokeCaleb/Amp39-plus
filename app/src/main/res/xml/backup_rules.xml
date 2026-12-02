@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Back up the Room database -->
+    <include domain="database" path="amp39.db" />
+    <include domain="database" path="amp39.db-wal" />
+    <!-- Back up covers cached in internal files dir -->
+    <include domain="file" path="covers" />
+    <!-- Back up shared preferences (folder URI, folder name) -->
+    <include domain="sharedpref" path="amp39_prefs.xml" />
+</full-backup-content>

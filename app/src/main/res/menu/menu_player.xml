@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_lyrics"
+        android:title="@string/menu_lyrics"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_rename"
+        android:title="Cambiar nombre"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_change_cover"
+        android:title="@string/change_cover"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_add_to_playlist"
+        android:title="@string/add_to_playlist"
+        app:showAsAction="never" />
+</menu>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nombre de la app en la barra superior. Poppins ExtraBold (licencia SIL OFL 1.1,
+         ver assets/licenses/Poppins-OFL.txt). -->
+    <style name="TextAppearance.Amp39.Brand" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/poppins_extrabold</item>
+        <item name="android:fontFamily">@font/poppins_extrabold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+</resources>

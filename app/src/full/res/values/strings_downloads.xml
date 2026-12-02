@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Descargas (solo variante full) -->
+    <string name="downloads_title">Descargas</string>
+    <string name="main_downloads_desc">Música y videos por enlace</string>
+    <string name="dl_link_hint">Enlace del video o canción</string>
+    <string name="dl_paste">Pegar</string>
+    <string name="dl_analyze">Analizar enlace</string>
+    <string name="dl_analyzing">Analizando…</string>
+    <string name="dl_analyze_failed">No se pudo leer ese enlace: %1$s</string>
+    <string name="dl_type_audio">Audio</string>
+    <string name="dl_type_video">Video</string>
+    <string name="dl_saves_in">Se guardará en: %1$s</string>
+    <string name="dl_folder_missing">Aún no elegiste una carpeta para estas descargas.</string>
+    <string name="dl_button">Descargar</string>
+    <string name="dl_settings">Ajustes de descarga</string>
+    <string name="dl_invalid_link">Escribe o pega un enlace válido (que empiece con http o https).</string>
+    <string name="dl_queued">Añadida a la cola</string>
+    <string name="dl_engine_preparing">El motor de descargas se está preparando. Inténtalo de nuevo en unos segundos.</string>
+    <string name="dl_engine_error">No se pudo iniciar el motor de descargas: %1$s</string>
+    <string name="dl_rights_title">Antes de descargar</string>
+    <string name="dl_rights_msg">Tú decides qué descargar y eres responsable de ello. Respeta los derechos de autor, las leyes de tu país y las condiciones del sitio de origen.</string>
+    <string name="dl_rights_ok">Entendido</string>
+    <string name="dl_notice">Amp39 es software libre. No incluye ni distribuye contenido: solo descarga lo que tú indiques.</string>
+    <string name="dl_list_title">Historial de descargas</string>
+    <string name="dl_list_empty">Aún no hay descargas.</string>
+    <string name="dl_clear">Borrar historial</string>
+    <string name="dl_clear_msg">Se borrará la lista de descargas terminadas, fallidas y canceladas. Los archivos descargados no se eliminan.</string>
+    <string name="dl_status_queued">En cola</string>
+    <string name="dl_status_downloading">Descargando… %1$d%%</string>
+    <string name="dl_status_processing">Procesando…</string>
+    <string name="dl_status_completed">Completada</string>
+    <string name="dl_status_failed">Falló</string>
+    <string name="dl_status_canceled">Cancelada</string>
+    <string name="dl_cancel">Cancelar</string>
+    <string name="dl_retry">Reintentar</string>
+    <string name="dl_error_hint">Si el problema continúa, actualiza yt-dlp en Ajustes de descarga.</string>
+    <string name="dl_channel_name">Descargas</string>
+    <string name="dl_cancel_all">Cancelar todo</string>
+    <string name="dl_notif_many">Descargando %1$d elementos</string>
+    <string name="dl_notif_progress">%1$d%%</string>
+    <string name="dl_notif_preparing">Preparando descarga…</string>
+    <string name="dl_notif_done">Descarga completa</string>
+    <string name="dl_notif_failed">Descarga fallida</string>
+
+    <!-- Ajustes de descarga -->
+    <string name="ds_title">Ajustes de descarga</string>
+    <string name="ds_section_audio">AUDIO</string>
+    <string name="ds_section_video">VIDEO</string>
+    <string name="ds_section_general">GENERAL</string>
+    <string name="ds_section_engine">MOTOR (yt-dlp)</string>
+    <string name="ds_audio_format">Formato de audio</string>
+    <string name="ds_audio_quality">Calidad de audio</string>
+    <string name="ds_embed_thumbnail">Incrustar carátula</string>
+    <string name="ds_embed_thumbnail_sum">Solo en MP3 y M4A</string>
+    <string name="ds_embed_metadata">Incrustar datos (título, artista…)</string>
+    <string name="ds_video_quality">Calidad máxima de video</string>
+    <string name="ds_container">Formato de video</string>
+    <string name="ds_subtitles">Subtítulos incrustados</string>
+    <string name="ds_subtitle_langs">Idiomas de subtítulos</string>
+    <string name="ds_subtitle_langs_hint">Por ejemplo: es.*,en.*</string>
+    <string name="ds_playlist">Descargar listas completas</string>
+    <string name="ds_playlist_sum">Si el enlace es una lista de reproducción, descarga todos sus elementos</string>
+    <string name="ds_rate_limit">Límite de velocidad</string>
+    <string name="ds_concurrent">Descargas simultáneas</string>
+    <string name="ds_update">Actualizar yt-dlp</string>
+    <string name="ds_update_sum">Los sitios cambian a menudo: si una descarga falla, actualiza.</string>
+    <string name="ds_nightly">Usar la versión nocturna</string>
+    <string name="ds_nightly_sum">La más reciente, aunque menos probada</string>
+    <string name="ds_updating">Actualizando yt-dlp…</string>
+    <string name="ds_update_done">yt-dlp actualizado: %1$s</string>
+    <string name="ds_update_failed">No se pudo actualizar: %1$s</string>
+    <string name="ds_best">La mejor</string>
+    <string name="ds_unlimited">Sin límite</string>
+    <string name="ds_save">Guardar</string>
+</resources>

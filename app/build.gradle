@@ -1,0 +1,133 @@
+    plugins {
+    id 'com.android.application'
+    id 'com.google.dagger.hilt.android'
+}
+
+android {
+    namespace 'com.amp39.player'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.amp39.player"
+        minSdk 26
+        targetSdk 36
+        versionCode 2
+        versionName "1.1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["room.schemaLocation": "$projectDir/schemas"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    // Dos variantes del mismo proyecto:
+    //  - play: solo reproductor (lee canciones ya descargadas). Es la que va a Google Play.
+    //  - full: además descarga música y videos (código abierto, para GitHub).
+    flavorDimensions "distribution"
+    productFlavors {
+        play {
+            dimension "distribution"
+        }
+        full {
+            dimension "distribution"
+            applicationIdSuffix ".full"
+            versionNameSuffix "-full"
+        }
+    }
+
+    // yt-dlp y ffmpeg (variante full) se ejecutan como binarios: deben extraerse del APK.
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            universalApk false
+        }
+    }
+}
+
+// Force all lifecycle artifacts to the same stable version to avoid
+// desktop/android artifact conflicts introduced in 2.8.x
+configurations.all {
+    resolutionStrategy {
+        force 'androidx.lifecycle:lifecycle-runtime:2.6.2'
+        force 'androidx.lifecycle:lifecycle-common:2.6.2'
+        force 'androidx.lifecycle:lifecycle-viewmodel:2.6.2'
+        force 'androidx.lifecycle:lifecycle-livedata:2.6.2'
+        force 'androidx.lifecycle:lifecycle-livedata-core:2.6.2'
+        force 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2'
+        force 'androidx.lifecycle:lifecycle-process:2.6.2'
+    }
+}
+
+dependencies {
+    // Motor de descargas: SOLO en la variante full (GPL-3.0, igual que Seal)
+    fullImplementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    fullImplementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+
+    // AndroidX Core
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.activity:activity:1.9.0'
+    implementation 'androidx.fragment:fragment:1.7.1'
+    implementation 'androidx.viewpager2:viewpager2:1.0.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.cardview:cardview:1.0.0'
+
+    // SplashScreen
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+
+    // Material Design 3
+    implementation 'com.google.android.material:material:1.12.0'
+
+    // Lifecycle - use 2.6.2 which has no desktop/android split
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.6.2'
+
+    // Room Database
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
+
+    // Media3 / ExoPlayer
+    implementation 'androidx.media3:media3-exoplayer:1.3.1'
+    implementation 'androidx.media3:media3-session:1.3.1'
+    implementation 'androidx.media3:media3-ui:1.3.1'
+
+    // Glide
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+
+    // Hilt DI
+    implementation 'com.google.dagger:hilt-android:2.51.1'
+    annotationProcessor 'com.google.dagger:hilt-compiler:2.51.1'
+
+    // Palette
+    implementation 'androidx.palette:palette:1.0.0'
+    implementation 'net.jthink:jaudiotagger:3.0.1'
+}

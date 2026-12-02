@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- MANAGE_EXTERNAL_STORAGE eliminado: no se necesita para un reproductor de música
+         y requiere justificación especial ante Google Play. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application
+        android:name=".Amp39App"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Amp39+"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Amp39"
+        android:hardwareAccelerated="true">
+
+        <activity android:name=".ui.main.MainActivity" android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.playlists.PlaylistDetailActivity" android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+
+        <activity android:name=".ui.backup.BackupActivity" android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+        <activity android:name=".ui.onboarding.OnboardingActivity" android:exported="false" />
+        <activity android:name=".ui.folders.FoldersActivity" android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+        <activity android:name=".ui.equalizer.EqualizerActivity" android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+        <activity android:name=".ui.player.PlayerActivity" android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+
+        <receiver android:name=".ui.widget.PlayerWidgetProvider" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_player_info" />
+        </receiver>
+
+        <!-- Exportado para que el sistema (notificación, pantalla de bloqueo, Bluetooth)
+             pueda controlar la sesión; MusicService valida cada controlador en
+             MediaSession.Callback.onConnect y rechaza apps no confiables. -->
+        <service android:name=".data.service.MusicService" android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+    </application>
+</manifest>

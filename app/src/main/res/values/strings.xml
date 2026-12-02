@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Amp39</string>
+    <string name="all_songs">Todas las canciones</string>
+    <string name="playlists">Listas de reproducción</string>
+    <string name="select_folder">Seleccionar carpeta</string>
+    <string name="no_songs_found">No se encontraron canciones</string>
+    <string name="no_playlists">No tienes listas de reproducción</string>
+    <string name="create_playlist">Crear lista</string>
+    <string name="playlist_name">Nombre de la lista</string>
+    <string name="add_to_playlist">Agregar a lista</string>
+    <string name="remove_from_playlist">Quitar de la lista</string>
+    <string name="change_cover">Cambiar carátula</string>
+    <string name="song_added">Canción agregada</string>
+    <string name="playlist_created">Lista creada</string>
+    <string name="delete_playlist">Eliminar lista</string>
+    <string name="cancel">Cancelar</string>
+    <string name="confirm">Confirmar</string>
+    <string name="unknown_artist">Artista desconocido</string>
+    <string name="unknown_album">Álbum desconocido</string>
+    <string name="shuffle">Aleatorio</string>
+    <string name="repeat">Repetir</string>
+    <string name="previous">Anterior</string>
+    <string name="play_pause">Reproducir/Pausar</string>
+    <string name="next">Siguiente</string>
+    <string name="permission_required">Se necesita permiso para acceder a los archivos de audio</string>
+    <string name="grant_permission">Otorgar permiso</string>
+    <string name="songs_count">%d canciones</string>
+    <string name="new_playlist_hint">Nombre de la nueva lista…</string>
+    <string name="favorites">Favoritos</string>
+    <string name="add_to_favorites">Agregar a favoritos</string>
+
+    <!-- Acciones sobre una canción (borrar / renombrar / carátula) -->
+    <string name="song_delete_title">Eliminar canción</string>
+    <string name="song_delete_choose">¿Qué deseas hacer con \"%1$s\"?</string>
+    <string name="song_delete_file_btn">Eliminar archivo permanentemente</string>
+    <string name="song_remove_from_app">Quitar de la app</string>
+    <string name="song_delete_confirm_title">⚠ Eliminar archivo</string>
+    <string name="song_delete_confirm_msg">Esto borrará el archivo de audio del dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="song_delete_confirm_btn">Eliminar permanentemente</string>
+    <string name="song_file_deleted">Archivo eliminado</string>
+    <string name="song_file_not_deleted">No se eliminó el archivo</string>
+    <string name="song_removed_file_failed">Eliminado de la app (no se pudo borrar el archivo)</string>
+    <string name="song_removed_from_app">Canción quitada de la app</string>
+    <string name="song_rename_title">Cambiar nombre</string>
+    <string name="song_rename_hint">Nombre de la canción</string>
+    <string name="song_rename_save">Guardar</string>
+    <string name="song_rename_reset">Restablecer original</string>
+    <string name="title_write_title">Guardar nombre</string>
+    <string name="title_write_message">¿Quieres guardar también el nombre en el archivo de audio original?\n\nSí: se modifica la etiqueta de título del archivo.\nNo: el nombre cambia solo dentro de la app; el archivo no se toca.</string>
+    <string name="title_write_yes">Sí</string>
+    <string name="title_write_no">No</string>
+    <string name="title_write_no_permission">Sin permiso para modificar el archivo: el nombre se guardó solo en la app</string>
+
+    <!-- Apagado de la app -->
+    <string name="shutdown_action">Apagar</string>
+    <string name="shutdown_title">Apagar la aplicación</string>
+    <string name="shutdown_message">La música se detendrá y la app se cerrará por completo.</string>
+    <string name="shutdown_confirm">Apagar</string>
+
+
+
+    <!-- Acerca de -->
+    <string name="about_title">Acerca de</string>
+    <string name="about_close">Cerrar</string>
+    <string name="about_body">%1$s %2$s
+
+Reproductor de música local. Esta aplicación incluye software de código abierto con las siguientes licencias:
+
+• AndroidX (AppCompat, Core, Activity, Fragment, Lifecycle, RecyclerView, ConstraintLayout, CardView, Room, Palette, SplashScreen), Material Components para Android, AndroidX Media3 (ExoPlayer, Session, UI) y Dagger/Hilt: Apache License 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+• Glide: licencias BSD, MIT y Apache 2.0.
+https://github.com/bumptech/glide
+
+• JAudioTagger 3.0.1 (lectura y escritura de etiquetas de audio): GNU Lesser General Public License (LGPL) 2.1 o posterior. Se usa sin modificar, como biblioteca independiente. Puedes obtener su código fuente y el texto de la licencia aquí:
+https://bitbucket.org/ijabz/jaudiotagger
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+Este programa se ofrece sin garantía de ningún tipo.</string>
+
+    <!-- Cola de reproducción y temporizador -->
+    <string name="menu_queue">Ver cola</string>
+    <string name="menu_sleep_timer">Temporizador de apagado</string>
+    <string name="queue_title">Cola (%1$d)</string>
+    <string name="queue_hint">Toca para reproducir · arrastra ≡ para ordenar · desliza para quitar</string>
+    <string name="queue_empty">La cola está vacía.\nReproduce una canción o usa \"Agregar a la cola\".</string>
+    <string name="queue_drag">Arrastrar para reordenar</string>
+    <string name="queue_remove">Quitar de la cola</string>
+    <string name="queue_play_next">Reproducir a continuación</string>
+    <string name="queue_add_to_end">Agregar a la cola</string>
+    <string name="queue_added_next">Se reproducirá a continuación</string>
+    <string name="queue_added_end">Agregada a la cola</string>
+    <string name="sleep_title">Temporizador de apagado</string>
+    <string name="sleep_minutes">%1$d minutos</string>
+    <string name="sleep_end_of_track">Al terminar la canción</string>
+    <string name="sleep_cancel">Cancelar temporizador</string>
+    <string name="sleep_active_remaining">Activo: quedan %1$s</string>
+    <string name="sleep_active_end_of_track">Activo: al terminar la canción</string>
+    <string name="sleep_set">La música se pausará en %1$d minutos</string>
+    <string name="sleep_set_end_of_track">La música se pausará al terminar esta canción</string>
+    <string name="sleep_cancelled">Temporizador cancelado</string>
+
+    <!-- Temas -->
+    <string name="theme_title">Tema de color</string>
+    <string name="theme_teal">Turquesa</string>
+    <string name="theme_amoled">Negro (AMOLED)</string>
+    <string name="theme_rose">Rosa</string>
+    <string name="theme_violet">Violeta</string>
+    <string name="theme_blue">Azul</string>
+    <string name="theme_dynamic">Dinámico (colores del sistema)</string>
+
+    <!-- Ecualizador -->
+    <string name="eq_title">Ecualizador</string>
+    <string name="eq_enable">Activar ecualizador</string>
+    <string name="eq_unavailable">Este dispositivo no admite ecualizador, o el reproductor aún no está listo. Cierra la app por completo y ábrela de nuevo.</string>
+    <string name="eq_preset">Preajuste: %1$s</string>
+    <string name="eq_preset_custom">Personalizado</string>
+    <string name="eq_choose_preset">Elegir preajuste</string>
+    <string name="eq_bass">Refuerzo de graves</string>
+    <string name="eq_reset">Restablecer</string>
+
+    <!-- Widget -->
+    <string name="widget_description">Controla tu música desde la pantalla de inicio</string>
+    <string name="widget_tap">Toca para abrir</string>
+    <string name="widget_cover">Carátula</string>
+    <string name="widget_prev">Anterior</string>
+    <string name="widget_play_pause">Reproducir o pausar</string>
+    <string name="widget_next">Siguiente</string>
+
+    <!-- Letras -->
+    <string name="menu_lyrics">Letra</string>
+    <string name="lyrics_loading">Buscando letra…</string>
+    <string name="lyrics_none">No se encontró letra para esta canción.\n\nPuedes pegarla tú: se guarda en la app y admite el formato .lrc con tiempos para que se sincronice.</string>
+    <string name="lyrics_edit">Editar o pegar letra</string>
+    <string name="lyrics_save">Guardar</string>
+    <string name="lyrics_remove">Quitar la guardada</string>
+    <string name="lyrics_hint">Pega aquí la letra (texto simple o formato .lrc)</string>
+    <string name="lyrics_synced">sincronizada</string>
+    <string name="lyrics_source_saved">Letra guardada en la app</string>
+    <string name="lyrics_source_file">Archivo .lrc junto a la canción</string>
+    <string name="lyrics_source_tag">Etiqueta del archivo de audio</string>
+
+    <!-- Ajustes: nuevas opciones -->
+    <string name="settings_section_customize">PERSONALIZACIÓN</string>
+    <string name="settings_section_info">INFORMACIÓN</string>
+    <string name="settings_open">Abrir</string>
+    <string name="settings_eq_title">Ecualizador</string>
+    <string name="settings_eq_desc">Ajusta graves, agudos y preajustes de sonido</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_desc">Cambia los colores de la aplicación</string>
+    <string name="settings_about_title">Acerca de y licencias</string>
+    <string name="settings_about_desc">Versión y licencias de código abierto</string>
+
+    <!-- Carpetas -->
+    <string name="settings_folders_title">Carpetas</string>
+    <string name="settings_folders_desc">Tu música, descargas y videos</string>
+    <string name="folders_intro">Elige dónde está tu música y dónde se guardarán tus descargas. Puedes cambiarlo cuando quieras.</string>
+    <string name="folder_library_title">Mi música</string>
+    <string name="folder_library_desc">La carpeta donde Amp39 busca las canciones que ya tienes.</string>
+    <string name="folder_music_title">Descargas de música</string>
+    <string name="folder_music_desc">Aquí se guardarán las canciones que descargues dentro de la app.</string>
+    <string name="folder_video_title">Descargas de video</string>
+    <string name="folder_video_desc">Aquí se guardarán los videos que descargues.</string>
+    <string name="folder_none">Sin elegir</string>
+    <string name="folder_current">Carpeta: %1$s</string>
+    <string name="folder_choose">Elegir carpeta</string>
+    <string name="folder_change">Cambiar carpeta</string>
+    <string name="folder_use_library">Usar la misma que mi música</string>
+    <string name="folder_tip_music">Recomendado: usa la misma carpeta que tu música. Así lo que descargues aparece solo en tu biblioteca.</string>
+    <string name="folder_tip_video">Recomendado: elige una carpeta distinta a la de tu música para que los videos no se mezclen con tus canciones.</string>
+    <string name="folder_warn_music_diff">Las canciones descargadas no aparecerán en tu biblioteca mientras esta carpeta sea distinta a la de «Mi música».</string>
+    <string name="folder_warn_video_same">Esta carpeta ya se usa para música: los videos y las canciones se mezclarán.</string>
+    <string name="folder_confirm_video_title">¿Usar la misma carpeta?</string>
+    <string name="folder_confirm_video_msg">Esa carpeta ya se usa para música. Si guardas ahí tus videos, se mezclarán con tus canciones. Se recomienda elegir otra.</string>
+    <string name="folder_confirm_use_anyway">Usar de todos modos</string>
+    <string name="folder_confirm_choose_other">Elegir otra</string>
+
+    <!-- Tutorial inicial -->
+    <string name="ob_skip">Omitir</string>
+    <string name="ob_back">Atrás</string>
+    <string name="ob_next">Siguiente</string>
+    <string name="ob_later">Más tarde</string>
+    <string name="ob_start">Empezar</string>
+    <string name="ob_welcome_title">Bienvenido a Amp39</string>
+    <string name="ob_welcome_body">Tu reproductor de música local. Vamos a configurar tus carpetas en menos de un minuto. Puedes omitirlo cuando quieras.</string>
+    <string name="ob_explain_title">Tres carpetas, tres usos</string>
+    <string name="ob_explain_body">1. Mi música: donde Amp39 busca las canciones que ya tienes.\n\n2. Descargas de música: donde se guardarán las canciones que descargues.\n\n3. Descargas de video: donde se guardarán los videos.\n\nAsí nada se mezcla ni se pierde.</string>
+    <string name="ob_library_title">Elige tu carpeta de música</string>
+    <string name="ob_library_body">Selecciona la carpeta donde guardas tus canciones. Amp39 las mostrará en tu biblioteca.</string>
+    <string name="ob_music_title">Carpeta para descargar música</string>
+    <string name="ob_music_body">Elige dónde se guardarán las canciones que descargues dentro de la app.</string>
+    <string name="ob_video_title">Carpeta para descargar videos</string>
+    <string name="ob_video_body">Elige dónde se guardarán los videos. Mantenerlos aparte evita confundirlos con tus canciones.</string>
+    <string name="ob_done_title">¡Todo listo!</string>
+    <string name="ob_done_body">Puedes cambiar estas carpetas cuando quieras. Así las encuentras:</string>
+    <string name="ob_where">Ajustes › Carpetas</string>
+    <string name="ob_where_hint">Desde la pantalla principal toca «Ajustes» y luego «Carpetas».</string>
+    <string name="ob_skip_title">¿Omitir la configuración?</string>
+    <string name="ob_skip_msg">Podrás elegir tus carpetas más tarde en Ajustes › Carpetas.\n\nDesde la pantalla principal toca «Ajustes» y luego «Carpetas».</string>
+    <string name="ob_skip_confirm">Omitir y entrar</string>
+    <string name="ob_skip_continue">Seguir configurando</string>
+
+
+    <!-- Textos de la variante sin descargas -->
+    <string name="settings_folders_desc_play">La carpeta de tu música</string>
+    <string name="folders_intro_play">Elige la carpeta donde está tu música. Amp39 mostrará esas canciones en tu biblioteca.</string>
+    <string name="ob_welcome_body_play">Tu reproductor de música local. Elige la carpeta donde guardas tus canciones para empezar. Puedes omitirlo cuando quieras.</string>
+    <string name="ob_done_body_play">Puedes cambiar la carpeta cuando quieras. Así la encuentras:</string>
+    <string name="settings_dynamic_colors">Colores según la carátula</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_songs">Canciones</string>
+    <string name="nav_playlists">Listas</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_downloads">Descargas</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="home_mixes">Mezclas</string>
+    <string name="home_recent">Escuchado recientemente</string>
+    <string name="home_top">Más escuchadas</string>
+    <string name="home_added">Añadido recientemente</string>
+    <string name="home_forgotten">Recuerdos perdidos</string>
+    <string name="home_forgotten_desc">Hace más de dos semanas que no las escuchas</string>
+    <string name="home_artists">Artistas recientes</string>
+    <string name="home_summary">Tu resumen</string>
+    <string name="home_empty_history">Lo que escuches aparecerá aquí.</string>
+    <string name="home_empty_period">En este periodo no escuchaste ninguna canción.</string>
+    <string name="home_empty_library">Todavía no hay canciones. Elige la carpeta donde guardas tu música.</string>
+    <string name="history_title">Historial</string>
+    <string name="history_clear">Borrar</string>
+    <string name="history_clear_msg">Se borrará el historial de reproducción. Tus canciones no se tocan.</string>
+    <string name="search_songs">Buscar canciones</string>
+    <string name="search_hint">Buscar canciones, artistas</string>
+    <string name="search_prompt">Escribe el nombre de una canción o de un artista.</string>
+    <string name="search_no_results">No se encontraron canciones.</string>
+    <string name="filter_title">Mostrar las canciones</string>
+    <string name="refresh_title">¿Actualizar la lista?</string>
+    <string name="refresh_msg_folder">Se revisará otra vez la carpeta «%1$s» y sus subcarpetas para agregar las canciones nuevas.</string>
+    <string name="refresh_msg_phone">Se revisará otra vez la música del teléfono para agregar las canciones nuevas.</string>
+    <string name="refresh_confirm">Revisar</string>
+    <string name="refresh_done_none">Lista actualizada: no hay canciones nuevas.</string>
+    <string name="refresh_done_one">Lista actualizada: 1 canción nueva.</string>
+    <string name="refresh_done_many">Lista actualizada: %1$d canciones nuevas.</string>
+    <string name="playlists_empty">No hay listas de reproducción.\nToca + para crear la primera.</string>
+    <string name="playlists_title">Listas de reproducción</string>
+    <string name="favorites_empty">No tienes canciones favoritas.\nToca el corazón de una canción para guardarla aquí.</string>
+    <string name="shuffle_on">Aleatorio activado</string>
+    <string name="shuffle_off">Aleatorio desactivado</string>
+    <string name="repeat_all">Repetir toda la lista</string>
+    <string name="repeat_one">Repetir esta canción</string>
+    <string name="repeat_off">Repetición desactivada</string>
+</resources>

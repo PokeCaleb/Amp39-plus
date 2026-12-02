@@ -1,0 +1,28 @@
+# Gradle / build
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio
+.idea/
+*.iml
+
+# Archivos locales (rutas y datos de tu máquina)
+local.properties
+
+# Firma de release: NUNCA versionar
+*.jks
+*.keystore
+keystore.properties
+
+# APK / bundles generados
+*.apk
+*.aab
+*.ap_
+
+# SO
+.DS_Store
+Thumbs.db

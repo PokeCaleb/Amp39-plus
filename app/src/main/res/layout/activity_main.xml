@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical"
+    android:tag="bg">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Secciones: se cambian deslizando o desde la barra inferior -->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Los avisos aparecen justo encima del reproductor pequeño -->
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/snackHost"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="92dp" />
+
+        <!-- Mini Player -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/miniPlayer"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="8dp"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="?attr/colorSurfaceVariant"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="4dp"
+            android:tag="bar">
+            <!-- Progress bar at top -->
+            <ProgressBar
+                android:id="@+id/miniPlayerProgress"
+                style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_gravity="top"
+                android:progressTint="?attr/colorPrimary"
+                android:progressBackgroundTint="@android:color/transparent"
+                android:max="1000"
+                android:progress="0"
+            android:tag="progress" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+                <ImageView
+                    android:id="@+id/ivMiniCover"
+                    android:layout_width="64dp"
+                    android:layout_height="52dp"
+                    android:src="@drawable/ic_default_album_art"
+                    android:scaleType="fitCenter"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/tvMiniTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Canción"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorOnSurface"
+            android:tag="primaryText" />
+                    <TextView
+                        android:id="@+id/tvMiniArtist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Artista"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:textColor="?attr/colorPrimary"
+            android:tag="accentText" />
+                </LinearLayout>
+                <ImageButton
+                    android:id="@+id/btnMiniPrevious"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_skip_previous"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="@string/previous"
+            android:tag="secondaryIcon" />
+                <ImageButton
+                    android:id="@+id/btnMiniPlayPause"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_icon_circle_primary"
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_play"
+                    android:tint="?attr/colorOnPrimary"
+                    android:contentDescription="@string/play_pause"
+            android:tag="circle onAccentIcon" />
+                <ImageButton
+                    android:id="@+id/btnMiniNext"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_skip_next"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:contentDescription="@string/next"
+            android:tag="secondaryIcon" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <com.amp39.player.ui.main.BottomNavBar
+        android:id="@+id/navBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:tag="navBar" />
+</LinearLayout>

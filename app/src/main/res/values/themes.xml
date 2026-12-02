@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Tema oscuro con acento turquesa -->
+    <style name="Theme.Amp39" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/md_theme_primary</item>
+        <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/md_theme_secondary</item>
+        <item name="colorOnSecondary">@color/md_theme_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/md_theme_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/md_theme_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/md_theme_tertiary</item>
+        <item name="colorOnTertiary">@color/md_theme_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/md_theme_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_onTertiaryContainer</item>
+        <item name="colorError">@color/md_theme_error</item>
+        <item name="colorOnError">@color/md_theme_onError</item>
+        <item name="colorErrorContainer">@color/md_theme_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/md_theme_onErrorContainer</item>
+        <item name="android:colorBackground">@color/md_theme_background</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorSurface">@color/md_theme_surface</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorSurfaceVariant">@color/md_theme_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+
+    <!-- Temas alternativos (todos oscuros; "Dinámico" usa Theme.Amp39 + colores del sistema) -->
+    <style name="Theme.Amp39.Rose" parent="Theme.Amp39">
+        <item name="colorPrimary">@color/rose_primary</item>
+        <item name="colorOnPrimary">@color/rose_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/rose_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/rose_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/rose_secondary</item>
+        <item name="colorOnSecondary">@color/rose_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/rose_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/rose_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/rose_tertiary</item>
+        <item name="colorOnTertiary">@color/rose_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/rose_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/rose_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/rose_background</item>
+        <item name="colorOnBackground">@color/rose_onBackground</item>
+        <item name="colorSurface">@color/rose_surface</item>
+        <item name="colorOnSurface">@color/rose_onSurface</item>
+        <item name="colorSurfaceVariant">@color/rose_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/rose_onSurfaceVariant</item>
+        <item name="colorOutline">@color/rose_outline</item>
+        <item name="colorOutlineVariant">@color/rose_outlineVariant</item>
+    </style>
+    <style name="Theme.Amp39.Violet" parent="Theme.Amp39">
+        <item name="colorPrimary">@color/violet_primary</item>
+        <item name="colorOnPrimary">@color/violet_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/violet_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/violet_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/violet_secondary</item>
+        <item name="colorOnSecondary">@color/violet_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/violet_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/violet_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/violet_tertiary</item>
+        <item name="colorOnTertiary">@color/violet_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/violet_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/violet_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/violet_background</item>
+        <item name="colorOnBackground">@color/violet_onBackground</item>
+        <item name="colorSurface">@color/violet_surface</item>
+        <item name="colorOnSurface">@color/violet_onSurface</item>
+        <item name="colorSurfaceVariant">@color/violet_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/violet_onSurfaceVariant</item>
+        <item name="colorOutline">@color/violet_outline</item>
+        <item name="colorOutlineVariant">@color/violet_outlineVariant</item>
+    </style>
+    <style name="Theme.Amp39.Blue" parent="Theme.Amp39">
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorOnPrimary">@color/blue_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/blue_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/blue_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/blue_secondary</item>
+        <item name="colorOnSecondary">@color/blue_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/blue_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/blue_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/blue_tertiary</item>
+        <item name="colorOnTertiary">@color/blue_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/blue_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/blue_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/blue_background</item>
+        <item name="colorOnBackground">@color/blue_onBackground</item>
+        <item name="colorSurface">@color/blue_surface</item>
+        <item name="colorOnSurface">@color/blue_onSurface</item>
+        <item name="colorSurfaceVariant">@color/blue_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/blue_onSurfaceVariant</item>
+        <item name="colorOutline">@color/blue_outline</item>
+        <item name="colorOutlineVariant">@color/blue_outlineVariant</item>
+    </style>
+    <style name="Theme.Amp39.Amoled" parent="Theme.Amp39">
+        <item name="android:colorBackground">@color/amoled_background</item>
+        <item name="colorSurface">@color/amoled_surface</item>
+        <item name="colorSurfaceVariant">@color/amoled_surfaceVariant</item>
+        <item name="colorOutlineVariant">@color/amoled_outlineVariant</item>
+    </style>
+
+    <!-- SplashScreen -->
+    <style name="Theme.Amp39.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/md_theme_primaryContainer</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Amp39</item>
+    </style>
+
+</resources>

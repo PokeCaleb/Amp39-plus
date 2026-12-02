@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+        android:tag="bg">
+
+    <!-- Barra superior: cerrar y menú, con el título en movimiento al centro -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@android:color/transparent"
+        app:navigationIcon="@drawable/ic_keyboard_arrow_down"
+        app:navigationIconTint="?attr/colorPrimary"
+        app:menu="@menu/menu_player"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:tag="textTitle" />
+
+    <TextView
+        android:id="@+id/tvToolbarTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="72dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+        android:textColor="?attr/colorOnSurface"
+        android:elevation="4dp"
+        android:singleLine="true"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        app:layout_constraintTop_toTopOf="@id/toolbar"
+        app:layout_constraintBottom_toBottomOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:tag="primaryText" />
+
+    <!-- Carátula centrada entre la barra superior y el título. El marco toma la
+         proporción de la imagen (ver PlayerActivity#fitArtRatio); los textos y
+         controles están anclados abajo, así que no se mueven al cambiar de forma. -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/ivAlbumArt"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginVertical="16dp"
+        android:src="@drawable/ic_default_album_art"
+        android:scaleType="fitCenter"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Amp39.AlbumArt"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintBottom_toTopOf="@id/tvSongTitle" />
+
+    <!-- Preview de la carátula siguiente/anterior, usada durante el gesto de
+         swipe: se superpone exactamente sobre ivAlbumArt (mismas restricciones)
+         y entra desde arriba/abajo siguiendo el dedo del usuario. -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/ivAlbumArtPreview"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginVertical="16dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Amp39.AlbumArt"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintBottom_toTopOf="@id/tvSongTitle" />
+
+    <!-- Título y artista a la izquierda, favorito a la derecha -->
+    <TextView
+        android:id="@+id/tvSongTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="20dp"
+        android:text="Título de la canción"
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+        android:textColor="?attr/colorOnSurface"
+        android:singleLine="true"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnFavoritePlayer"
+        app:layout_constraintBottom_toTopOf="@id/tvArtist"
+        android:tag="primaryText" />
+
+    <TextView
+        android:id="@+id/tvArtist"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="28dp"
+        android:text="Artista"
+        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+        android:textColor="?attr/colorPrimary"
+        android:maxLines="1"
+        android:ellipsize="end"
+        app:layout_constraintStart_toStartOf="@id/tvSongTitle"
+        app:layout_constraintEnd_toEndOf="@id/tvSongTitle"
+        app:layout_constraintBottom_toTopOf="@id/llModes"
+        android:tag="accentText" />
+
+    <ImageButton
+        android:id="@+id/btnFavoritePlayer"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="28dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_heart_outline"
+        android:padding="8dp"
+        android:contentDescription="Favorito"
+        android:tag="accentIcon"
+        app:layout_constraintTop_toTopOf="@id/tvSongTitle"
+        app:layout_constraintBottom_toBottomOf="@id/tvArtist"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Aleatorio y repetir, sobre la barra de avance -->
+    <LinearLayout
+        android:id="@+id/llModes"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="20dp"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/seekBar">
+
+        <ImageButton
+            android:id="@+id/btnShuffle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_mode_toggle"
+            android:backgroundTint="?attr/colorSecondaryContainer"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_shuffle"
+            android:contentDescription="Aleatorio"
+            android:tint="?attr/colorOnSurfaceVariant"
+        android:tag="modeIcon" />
+
+        <!-- Repeat -->
+        <FrameLayout
+            android:layout_width="48dp"
+            android:layout_height="48dp">
+
+            <ImageButton
+                android:id="@+id/btnRepeat"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_mode_toggle"
+                android:backgroundTint="?attr/colorSecondaryContainer"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_repeat"
+                android:tint="?attr/colorOnSurfaceVariant"
+                android:contentDescription="Repetir"
+        android:tag="modeIcon" />
+
+            <!-- FIX: distingue REPEAT_MODE_ONE de REPEAT_MODE_ALL, antes se veían
+                 idénticos (solo cambiaba el alpha del mismo ícono para ambos). -->
+            <TextView
+                android:id="@+id/tvRepeatOneBadge"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="center_horizontal|top"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_repeat_one_badge"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="1"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                android:importantForAccessibility="no"
+        android:tag="circle onAccentText" />
+        </FrameLayout>
+
+    </LinearLayout>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/seekBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginVertical="8dp"
+        android:valueFrom="0"
+        android:valueTo="100"
+        android:value="0"
+        app:thumbColor="?attr/colorPrimary"
+        app:trackColorActive="?attr/colorPrimary"
+        app:trackColorInactive="?attr/colorSurfaceVariant"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/llControls"
+        android:tag="slider" />
+
+    <!-- Tiempo | anterior | reproducir/pausa | siguiente | duración -->
+    <LinearLayout
+        android:id="@+id/llControls"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/llBottomActions">
+
+        <TextView
+            android:id="@+id/tvCurrentTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="0:00"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+        android:tag="secondaryText" />
+
+        <ImageButton
+            android:id="@+id/btnPrevious"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_skip_previous"
+            android:contentDescription="Anterior"
+            android:tint="?attr/colorOnSurface"
+        android:tag="icon" />
+
+        <!-- Play/Pause — big teal circle -->
+        <FrameLayout
+            android:layout_width="80dp"
+            android:layout_height="80dp">
+            <ImageButton
+                android:id="@+id/btnPlayPause"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_icon_circle_primary"
+                android:src="@drawable/ic_play"
+                android:tint="?attr/colorOnPrimary"
+                android:padding="16dp"
+                android:contentDescription="@string/play_pause"
+        android:tag="circle onAccentIcon" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/btnNext"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_skip_next"
+            android:contentDescription="@string/next"
+            android:tint="?attr/colorOnSurface"
+        android:tag="icon" />
+
+        <TextView
+            android:id="@+id/tvDuration"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="0:00"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+        android:tag="secondaryText" />
+    </LinearLayout>
+
+    <!-- Temporizador y cola, abajo a la derecha -->
+    <LinearLayout
+        android:id="@+id/llBottomActions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnSleepTimer"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_timer"
+            android:contentDescription="@string/menu_sleep_timer"
+            android:tint="?attr/colorOnSurface"
+        android:tag="icon" />
+
+        <ImageButton
+            android:id="@+id/btnQueue"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_playlist_play"
+            android:contentDescription="@string/menu_queue"
+            android:tint="?attr/colorOnSurface"
+        android:tag="icon" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

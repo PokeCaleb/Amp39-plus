@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_shutdown"
+        android:icon="@drawable/ic_power"
+        android:title="@string/shutdown_action"
+        app:iconTint="?attr/colorPrimary"
+        app:showAsAction="always" />
+</menu>

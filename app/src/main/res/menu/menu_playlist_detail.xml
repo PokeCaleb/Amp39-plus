@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_reorder"
+        android:title="Reordenar"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_rename"
+        android:title="Renombrar"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_change_cover"
+        android:title="Cambiar portada"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_remove_cover"
+        android:title="Quitar portada personalizada"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_delete"
+        android:title="Eliminar"
+        app:showAsAction="never" />
+
+</menu>
