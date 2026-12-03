@@ -87,7 +87,7 @@ La pantalla principal resume tu actividad de escucha. Mientras carga, muestra bl
 
 Al tocar cualquiera de estas listas se abre su propia pantalla, que funciona como una lista de reproducción: ves todas las canciones, las reproduces y usas sus mismas opciones.
 
-<img src="docs/img/inicio.png" width="400"/>
+<img src="docs/img/inicio.png" width="300"/>
 
 *Espacio para la captura de Inicio. Descripción sugerida: secciones de mezclas, recientes y resumen de escucha.*
 
