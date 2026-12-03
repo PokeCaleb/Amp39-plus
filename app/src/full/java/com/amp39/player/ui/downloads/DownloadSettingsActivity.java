@@ -110,6 +110,8 @@ public class DownloadSettingsActivity extends BaseActivity {
                 choose(R.string.ds_rate_limit, rateLabels(),
                         indexOf(DownloadPrefs.RATE_LIMITS, DownloadPrefs.rateLimit(this)),
                         i -> DownloadPrefs.setRateLimit(this, DownloadPrefs.RATE_LIMITS[i])));
+        toggle(R.string.ds_fast, getString(R.string.ds_fast_sum),
+                DownloadPrefs.fastDownload(this), c -> DownloadPrefs.setFastDownload(this, c));
         row(R.string.ds_concurrent, String.valueOf(DownloadPrefs.concurrent(this)), () ->
                 choose(R.string.ds_concurrent, concurrentLabels(),
                         indexOfInt(DownloadPrefs.CONCURRENT, DownloadPrefs.concurrent(this)),

@@ -15,6 +15,8 @@ public final class DownloadItem {
     public volatile int progress = 0;       // 0-100
     public volatile long etaSeconds = -1;
     public volatile String error;
+    /** Miniatura: dirección web o ruta de un archivo local (null si aún no se conoce). */
+    public volatile String thumbnail;
     public volatile boolean cancelRequested = false;
     public volatile String processId;
     /** Sube con cada reintento: así un intento anterior sabe que ya no manda. */

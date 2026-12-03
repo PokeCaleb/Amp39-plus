@@ -63,13 +63,29 @@ class HomeAdapter extends RecyclerView.Adapter<HomeAdapter.Holder> {
     private final boolean circle;
     private List<Card> cards = new ArrayList<>();
     private String shown = "";
+    /** Cantidad de bloques de carga que se muestran mientras llegan los datos (0 = ninguno). */
+    private int placeholders = 0;
 
     HomeAdapter(@LayoutRes int layout) {
         this.layout = layout;
         this.circle = layout == R.layout.item_home_artist;
     }
 
+    /** Bloques grises parpadeando: la fila se ve "llena" desde el primer cuadro. */
+    void showPlaceholders(int count) {
+        placeholders = count;
+        cards = new ArrayList<>();
+        shown = "";
+        notifyDataSetChanged();
+    }
+
+    boolean isShowingPlaceholders() { return placeholders > 0; }
+
     void submit(List<Card> items) {
+        if (placeholders > 0) {
+            placeholders = 0;
+            shown = "";             // fuerza el cambio de bloques a contenido real
+        }
         StringBuilder signature = new StringBuilder();
         for (Card c : items) signature.append(c.signature()).append(';');
         boolean same = signature.toString().equals(shown);
@@ -86,6 +102,8 @@ class HomeAdapter extends RecyclerView.Adapter<HomeAdapter.Holder> {
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
+        if (placeholders > 0) { bindPlaceholder(holder, position); return; }
+        clearPlaceholder(holder);
         Card card = cards.get(position);
         holder.title.setText(card.title);
         if (holder.subtitle != null) holder.subtitle.setText(card.subtitle);
@@ -111,6 +129,51 @@ class HomeAdapter extends RecyclerView.Adapter<HomeAdapter.Holder> {
         });
     }
 
+    private void bindPlaceholder(Holder h, int position) {
+        Glide.with(h.cover).clear(h.cover);
+        h.cover.setImageDrawable(null);
+        h.cover.setBackgroundResource(circle ? R.drawable.bg_skeleton_oval : R.drawable.bg_skeleton);
+        block(h.title);
+        block(h.subtitle);
+        if (h.badge != null) h.badge.setVisibility(View.GONE);
+        h.itemView.setOnClickListener(null);
+        h.itemView.setClickable(false);
+        android.animation.ObjectAnimator pulse = (android.animation.ObjectAnimator) h.itemView.getTag(R.id.dynamic_theme_listener);
+        if (pulse == null) {
+            pulse = android.animation.ObjectAnimator.ofFloat(h.itemView, View.ALPHA, 1f, 0.45f);
+            pulse.setDuration(750);
+            pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            pulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            h.itemView.setTag(R.id.dynamic_theme_listener, pulse);
+        }
+        pulse.start();
+        pulse.setCurrentPlayTime((position * 140L) % 1500);   // ola escalonada entre tarjetas
+    }
+
+    private static void block(TextView t) {
+        if (t == null) return;
+        t.setText("                    ");
+        t.setBackgroundResource(R.drawable.bg_skeleton);
+        t.setVisibility(View.VISIBLE);
+    }
+
+    private void clearPlaceholder(Holder h) {
+        android.animation.ObjectAnimator pulse = (android.animation.ObjectAnimator) h.itemView.getTag(R.id.dynamic_theme_listener);
+        if (pulse != null) { pulse.cancel(); h.itemView.setTag(R.id.dynamic_theme_listener, null); }
+        h.itemView.setAlpha(1f);
+        h.itemView.setClickable(true);
+        h.cover.setBackground(null);
+        h.title.setBackground(null);
+        if (h.subtitle != null) h.subtitle.setBackground(null);
+    }
+
     @Override
-    public int getItemCount() { return cards.size(); }
+    public void onViewRecycled(@NonNull Holder h) {
+        android.animation.ObjectAnimator pulse = (android.animation.ObjectAnimator) h.itemView.getTag(R.id.dynamic_theme_listener);
+        if (pulse != null) { pulse.cancel(); h.itemView.setTag(R.id.dynamic_theme_listener, null); }
+        super.onViewRecycled(h);
+    }
+
+    @Override
+    public int getItemCount() { return placeholders > 0 ? placeholders : cards.size(); }
 }

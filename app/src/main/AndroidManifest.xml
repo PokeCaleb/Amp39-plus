@@ -36,6 +36,9 @@
         <activity android:name=".ui.playlists.PlaylistDetailActivity" android:exported="false"
             android:parentActivityName=".ui.main.MainActivity" />
 
+        <activity android:name=".ui.home.CollectionActivity" android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+
         <activity android:name=".ui.backup.BackupActivity" android:exported="false"
             android:parentActivityName=".ui.main.MainActivity" />
         <activity android:name=".ui.onboarding.OnboardingActivity" android:exported="false" />

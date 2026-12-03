@@ -116,21 +116,40 @@ public class DownloadService extends Service {
         final DownloadProgress tracker = new DownloadProgress();
         try {
             if (queue.isStopped(item, attempt)) throw new IOException("Cancelada");
-            DownloadEngine.run(this, item, processId, work, (percent, eta, line) -> {
+            final DownloadEngine.Progress onProgress = (percent, eta, line) -> {
                 // Cubre una cancelación pedida antes de que el proceso quedara registrado.
                 if (queue.isStopped(item, attempt)) {
                     DownloadEngine.cancel(processId);
                     return;
                 }
                 tracker.update(line);
+                DownloadItem.Status before = item.status;
                 queue.setStatusIfRunning(item, attempt, tracker.isProcessing()
                         ? DownloadItem.Status.PROCESSING : DownloadItem.Status.DOWNLOADING);
                 item.progress = tracker.percent();
                 item.etaSeconds = eta;
                 captureTitle(item, line);
+                boolean thumbFound = captureThumbnail(item, work);
                 updateProgressNotification();
-                queue.publish();
-            });
+                // Esta función corre en el hilo que lee la salida de yt-dlp: no hay que frenarla
+                // con trabajo de más. La lista se refresca como máximo 4 veces por segundo.
+                long now = SystemClock.elapsedRealtime();
+                if (thumbFound || before != item.status || now - lastPublishAt > 250) {
+                    lastPublishAt = now;
+                    queue.publish();
+                }
+            };
+            boolean fast = DownloadPrefs.fastDownload(this) && DownloadEngine.isAria2Ready();
+            try {
+                DownloadEngine.run(this, item, processId, work, fast, onProgress);
+            } catch (Exception first) {
+                // Si aria2c falla con algún sitio o formato, se reintenta con el descargador normal.
+                if (!fast || queue.isStopped(item, attempt)) throw first;
+                File[] leftovers = work.listFiles();
+                if (leftovers != null) for (File x : leftovers) deleteRecursively(x);
+                tracker.reset();
+                DownloadEngine.run(this, item, processId, work, false, onProgress);
+            }
             if (!queue.setStatusIfRunning(item, attempt, DownloadItem.Status.PROCESSING)) {
                 throw new IOException("Cancelada");
             }
@@ -140,9 +159,17 @@ public class DownloadService extends Service {
 
             String tree = FolderPrefs.getUri(this, item.video ? Kind.VIDEO_DOWNLOADS : Kind.MUSIC_DOWNLOADS);
             if (tree == null) throw new IOException("No hay carpeta de destino. Elígela en Ajustes › Carpetas.");
+            // La miniatura se guarda de forma permanente para mostrarla en el historial.
+            File thumb = DownloadEngine.findThumbnail(work, outputs.size() == 1
+                    ? stripExtension(outputs.get(0).getName()) : null, false);
+            keepThumbnail(item, thumb);
             for (File f : outputs) {
-                SafSaver.copyToTree(this, tree, f, () -> queue.isStopped(item, attempt));
+                android.net.Uri saved = SafSaver.copyToTree(this, tree, f, () -> queue.isStopped(item, attempt));
                 item.title = stripExtension(f.getName());
+                if (!item.video) {
+                    File own = DownloadEngine.findThumbnail(work, stripExtension(f.getName()), false);
+                    saveSongCover(saved, own != null ? own : thumb);
+                }
             }
             if (!queue.setStatusIfRunning(item, attempt, DownloadItem.Status.COMPLETED)) {
                 throw new IOException("Cancelada");
@@ -175,6 +202,62 @@ public class DownloadService extends Service {
         if (!m.find()) return;
         String name = stripExtension(new File(m.group(1)).getName()).replaceAll("\\.f\\d+$", "");
         if (!name.isEmpty()) item.title = name;
+    }
+
+    private long lastPublishAt = 0L;
+
+    /** Busca la miniatura que yt-dlp baja al inicio y la muestra mientras dura la descarga. */
+    private boolean captureThumbnail(DownloadItem item, File work) {
+        String current = item.thumbnail;
+        if (current != null) return false;                    // ya hay una (de la vista previa o local)
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastThumbCheckAt < 500) return false;
+        lastThumbCheckAt = now;
+        File t = DownloadEngine.findThumbnail(work, null, true);
+        if (t == null) return false;
+        item.thumbnail = t.getAbsolutePath();
+        return true;
+    }
+
+    private long lastThumbCheckAt = 0L;
+
+    /** Copia la miniatura a un lugar permanente (la carpeta de trabajo se borra al terminar). */
+    private void keepThumbnail(DownloadItem item, File thumb) {
+        if (thumb == null) return;
+        File dir = new File(getFilesDir(), "dl_thumbs");
+        if (!dir.exists() && !dir.mkdirs()) return;
+        int dot = thumb.getName().lastIndexOf('.');
+        String ext = dot >= 0 ? thumb.getName().substring(dot) : ".jpg";
+        File out = new File(dir, "t_" + System.currentTimeMillis() + "_" + item.id + ext);
+        if (copyFile(thumb, out)) item.thumbnail = out.getAbsolutePath();
+    }
+
+    /**
+     * Deja la carátula lista para la app con el nombre que usa la biblioteca. Así la canción la
+     * muestra aunque el formato (por ejemplo .opus) no pueda llevarla incrustada.
+     */
+    private void saveSongCover(android.net.Uri saved, File thumb) {
+        if (saved == null || thumb == null) return;
+        try {
+            String docId = android.provider.DocumentsContract.getDocumentId(saved);
+            long songId = com.amp39.player.data.repository.MusicRepository.predictSongId(docId);
+            File dir = new File(getFilesDir(), "covers");
+            if (!dir.exists() && !dir.mkdirs()) return;
+            copyFile(thumb, new File(dir, "cover_" + songId + ".jpg"));
+        } catch (Exception ignored) {}
+    }
+
+    private static boolean copyFile(File from, File to) {
+        try (java.io.InputStream in = new java.io.FileInputStream(from);
+             java.io.OutputStream out = new java.io.FileOutputStream(to)) {
+            byte[] buf = new byte[32768];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            return true;
+        } catch (IOException e) {
+            to.delete();
+            return false;
+        }
     }
 
     private static String stripExtension(String name) {

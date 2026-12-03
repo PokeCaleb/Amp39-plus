@@ -52,7 +52,7 @@
     <string name="ds_audio_format">Formato de audio</string>
     <string name="ds_audio_quality">Calidad de audio</string>
     <string name="ds_embed_thumbnail">Incrustar carátula</string>
-    <string name="ds_embed_thumbnail_sum">Solo en MP3 y M4A</string>
+    <string name="ds_embed_thumbnail_sum">Todos los formatos conservan la carátula en la app</string>
     <string name="ds_embed_metadata">Incrustar datos (título, artista…)</string>
     <string name="ds_video_quality">Calidad máxima de video</string>
     <string name="ds_container">Formato de video</string>
@@ -62,6 +62,8 @@
     <string name="ds_playlist">Descargar listas completas</string>
     <string name="ds_playlist_sum">Si el enlace es una lista de reproducción, descarga todos sus elementos</string>
     <string name="ds_rate_limit">Límite de velocidad</string>
+    <string name="ds_fast">Descarga acelerada</string>
+    <string name="ds_fast_sum">Usa varias conexiones a la vez (aria2c). Si falla, reintenta sin ella</string>
     <string name="ds_concurrent">Descargas simultáneas</string>
     <string name="ds_update">Actualizar yt-dlp</string>
     <string name="ds_update_sum">Los sitios cambian a menudo: si una descarga falla, actualiza.</string>

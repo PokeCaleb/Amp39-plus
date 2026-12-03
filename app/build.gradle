@@ -87,6 +87,8 @@ dependencies {
     // Motor de descargas: SOLO en la variante full (GPL-3.0, igual que Seal)
     fullImplementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
     fullImplementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+    // aria2c: descarga con varias conexiones a la vez (mucho más rápido que yt-dlp solo)
+    fullImplementation 'io.github.junkfood02.youtubedl-android:aria2c:0.18.1'
 
     // AndroidX Core
     implementation 'androidx.appcompat:appcompat:1.7.0'

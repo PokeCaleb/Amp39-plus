@@ -50,6 +50,7 @@ public class HomeFragment extends SectionFragment {
     private static final String STATE_PERIOD = "home_period";
 
     private static final class Row {
+        Runnable open;      // al tocar el encabezado de la sección (null = no hace nada)
         View root;
         TextView empty;
         RecyclerView list;
@@ -57,9 +58,13 @@ public class HomeFragment extends SectionFragment {
     }
 
     private FragmentHomeBinding binding;
-    private List<Song> songs = new ArrayList<>();
-    private List<PlayHistory.Entry> history = new ArrayList<>();
-    private final Map<Long, Song> byId = new HashMap<>();
+    // Se reemplazan (nunca se modifican) para poder leerlos desde el hilo de cálculo.
+    private volatile List<Song> songs = new ArrayList<>();
+    private volatile List<PlayHistory.Entry> history = new ArrayList<>();
+    private volatile Map<Long, Song> byId = new HashMap<>();
+    private static final java.util.concurrent.ExecutorService COMPUTE =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private int renderToken = 0;
     private Row mixes, recent, top, added, forgotten, artists;
     private int period = 1;
     private boolean libraryLoaded;
@@ -96,17 +101,27 @@ public class HomeFragment extends SectionFragment {
         note.setText(R.string.home_forgotten_desc);
         note.setVisibility(View.VISIBLE);
 
+        // Hasta que llegan los datos se ven bloques de carga, no una pantalla vacía.
+        for (Row row : new Row[]{mixes, recent, top, added, artists}) row.adapter.showPlaceholders(6);
+        forgotten.root.setVisibility(View.GONE);
+        binding.cardSummary.setVisibility(View.GONE);
+        for (Row row : new Row[]{top, added, forgotten}) {
+            row.root.findViewById(R.id.sectionHeader).setOnClickListener(v -> {
+                if (row.open != null) row.open.run();
+            });
+        }
         MusicRepository.getInstance(requireContext()).getAllSongs()
                 .observe(getViewLifecycleOwner(), list -> {
                     songs = list != null ? list : new ArrayList<>();
-                    byId.clear();
-                    for (Song s : songs) byId.put(s.getId(), s);
+                    Map<Long, Song> map = new HashMap<>();
+                    for (Song s : songs) map.put(s.getId(), s);
+                    byId = map;
                     libraryLoaded = true;
                     scheduleRender();
                 });
         PlayHistoryStore.get(requireContext()).getEntries()
                 .observe(getViewLifecycleOwner(), entries -> {
-                    history = entries;
+                    history = entries != null ? entries : new ArrayList<>();
                     scheduleRender();
                 });
     }
@@ -189,23 +204,50 @@ public class HomeFragment extends SectionFragment {
         root.post(renderRunnable);
     }
 
+    /** Todo lo que se muestra en Inicio, calculado fuera del hilo principal. */
+    private static final class Model {
+        List<HomeAdapter.Card> mixes, recent, top, added, forgotten, artists;
+        List<Song> topAll, addedAll, forgottenAll;
+        int topEmpty;
+        String summary;
+    }
+
     private void render() {
         if (binding == null || !libraryLoaded) return;
         boolean empty = songs.isEmpty();
         binding.cardEmptyLibrary.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.homeSections.setVisibility(empty ? View.GONE : View.VISIBLE);
-        binding.cardSummary.setVisibility(empty ? View.GONE : View.VISIBLE);
-        if (empty) return;
+        if (empty) { binding.cardSummary.setVisibility(View.GONE); return; }
 
+        final int token = ++renderToken;
+        final int selectedPeriod = period;
+        final View root = binding.getRoot();
+        COMPUTE.execute(() -> {
+            final Model m;
+            try {
+                m = compute(selectedPeriod);
+            } catch (RuntimeException e) {
+                return;     // datos cambiando a medias: el siguiente cálculo lo corrige
+            }
+            root.post(() -> {
+                if (binding == null || token != renderToken) return;   // llegó uno más reciente
+                apply(m, selectedPeriod);
+            });
+        });
+    }
+
+    private Model compute(int selectedPeriod) {
+        Model m = new Model();
         long now = System.currentTimeMillis();
+        List<PlayHistory.Entry> hist = history;
 
-        List<PlayHistory.Stat> recentStats = PlayHistory.recent(history);
+        List<PlayHistory.Stat> recentStats = PlayHistory.recent(hist);
         List<Song> recentSongs = songsOf(recentStats, MIX_SIZE);
-        List<Song> newest = new ArrayList<>(songs);
-        newest.sort((a, b) -> Long.compare(millis(b.getDateAdded()), millis(a.getDateAdded())));
-        newest = first(newest, MIX_SIZE);
+        List<Song> newestAll = new ArrayList<>(songs);
+        newestAll.sort((a, b) -> Long.compare(millis(b.getDateAdded()), millis(a.getDateAdded())));
+        List<Song> newest = first(newestAll, MIX_SIZE);
 
-        renderMixes(now, recentSongs, newest);
+        m.mixes = computeMixes(now, hist, recentSongs, newest);
 
         List<HomeAdapter.Card> cards = new ArrayList<>();
         for (PlayHistory.Stat stat : recentStats) {
@@ -214,34 +256,66 @@ public class HomeFragment extends SectionFragment {
             cards.add(songCard(song, TimeAgo.format(now, stat.lastTime), recentSongs));
             if (cards.size() == ROW_SIZE) break;
         }
-        show(recent, cards, R.string.home_empty_history);
+        m.recent = cards;
 
-        long since = PERIODS[period] == 0 ? Long.MIN_VALUE : now - PERIODS[period] * DAY_MS;
-        show(top, statCards(PlayHistory.top(history, since)),
-                PERIODS[period] == 0 ? R.string.home_empty_history : R.string.home_empty_period);
+        long since = PERIODS[selectedPeriod] == 0 ? Long.MIN_VALUE : now - PERIODS[selectedPeriod] * DAY_MS;
+        List<PlayHistory.Stat> topStats = PlayHistory.top(hist, since);
+        m.top = statCards(topStats);
+        m.topAll = songsOf(topStats, FULL_LIST_SIZE);
+        m.topEmpty = PERIODS[selectedPeriod] == 0 ? R.string.home_empty_history : R.string.home_empty_period;
 
         cards = new ArrayList<>();
         for (Song song : first(newest, ROW_SIZE)) {
             long date = millis(song.getDateAdded());
             cards.add(songCard(song, date > 0 ? TimeAgo.format(now, date) : null, newest));
         }
-        show(added, cards, R.string.home_empty_history);
+        m.added = cards;
+        m.addedAll = first(newestAll, FULL_LIST_SIZE);
 
-        List<PlayHistory.Stat> old =
-                PlayHistory.forgotten(history, now - FORGOTTEN_DAYS * DAY_MS);
-        cards = statCards(old);
-        forgotten.root.setVisibility(cards.isEmpty() ? View.GONE : View.VISIBLE);
-        forgotten.adapter.submit(cards);
+        List<PlayHistory.Stat> old = PlayHistory.forgotten(hist, now - FORGOTTEN_DAYS * DAY_MS);
+        m.forgotten = statCards(old);
+        m.forgottenAll = songsOf(old, FULL_LIST_SIZE);
 
-        renderArtists(recentStats);
-        renderSummary(now);
+        m.artists = computeArtists(recentStats);
+        m.summary = computeSummary(now, hist);
+        return m;
     }
 
-    private void renderMixes(long now, List<Song> recentSongs, List<Song> newest) {
+    private void apply(Model m, int selectedPeriod) {
+        show(mixes, m.mixes, R.string.home_empty_history);
+        show(recent, m.recent, R.string.home_empty_history);
+        show(top, m.top, m.topEmpty);
+        show(added, m.added, R.string.home_empty_history);
+        forgotten.root.setVisibility(m.forgotten.isEmpty() ? View.GONE : View.VISIBLE);
+        forgotten.adapter.submit(m.forgotten);
+        show(artists, m.artists, R.string.home_empty_history);
+
+        // El encabezado de cada sección abre la lista completa, como una lista de reproducción.
+        top.open = () -> openCollection("MÁS ESCUCHADAS",
+                getString(R.string.home_top) + " · " + PERIOD_LABELS[selectedPeriod], m.topAll);
+        added.open = () -> openCollection("NUEVAS", getString(R.string.home_added), m.addedAll);
+        forgotten.open = () -> openCollection("OLVIDADAS", getString(R.string.home_forgotten), m.forgottenAll);
+        top.root.findViewById(R.id.sectionMore).setVisibility(m.topAll.isEmpty() ? View.GONE : View.VISIBLE);
+        added.root.findViewById(R.id.sectionMore).setVisibility(m.addedAll.isEmpty() ? View.GONE : View.VISIBLE);
+        forgotten.root.findViewById(R.id.sectionMore).setVisibility(m.forgottenAll.isEmpty() ? View.GONE : View.VISIBLE);
+
+        binding.tvSummary.setText(m.summary);
+        binding.cardSummary.setVisibility(View.VISIBLE);
+    }
+
+    private static final int FULL_LIST_SIZE = 150;
+
+    private void openCollection(String kind, String title, List<Song> list) {
+        if (!isAdded() || list == null || list.isEmpty()) return;
+        CollectionActivity.open(requireActivity(), kind, title, list);
+    }
+
+    private List<HomeAdapter.Card> computeMixes(long now, List<PlayHistory.Entry> hist,
+                                                List<Song> recentSongs, List<Song> newest) {
         // La mezcla recomendada cambia una vez al día, no cada vez que se mira.
         Random daily = new Random(now / DAY_MS);
         LinkedHashMap<Long, Song> picks = new LinkedHashMap<>();
-        for (Song s : songsOf(PlayHistory.top(history, now - 30 * DAY_MS), MIX_SIZE / 2)) {
+        for (Song s : songsOf(PlayHistory.top(hist, now - 30 * DAY_MS), MIX_SIZE / 2)) {
             picks.put(s.getId(), s);
         }
         List<Song> favorites = new ArrayList<>();
@@ -259,28 +333,24 @@ public class HomeFragment extends SectionFragment {
         Collections.shuffle(recommended, daily);
 
         List<HomeAdapter.Card> cards = new ArrayList<>();
-        addMix(cards, "Recomendado", recommended, false);
-        addMix(cards, "Todo aleatorio", everything, true);
-        addMix(cards, "Tus favoritas", favorites, false);
-        addMix(cards, "Pistas recientes", recentSongs, false);
-        addMix(cards, "Recién llegadas", newest, false);
-        show(mixes, cards, R.string.home_empty_history);
+        addMix(cards, "Recomendado", recommended);
+        addMix(cards, "Todo aleatorio", everything);
+        addMix(cards, "Tus favoritas", favorites);
+        addMix(cards, "Pistas recientes", recentSongs);
+        addMix(cards, "Recién llegadas", newest);
+        return cards;
     }
 
-    private void addMix(List<HomeAdapter.Card> cards, String title, List<Song> list,
-                        boolean reshuffle) {
+    private void addMix(List<HomeAdapter.Card> cards, String title, List<Song> list) {
         if (list.isEmpty()) return;
         Song cover = list.get(0);
+        final List<Song> contents = new ArrayList<>(list);
+        // Tocar una mezcla abre su lista (como una lista de reproducción); desde ahí se reproduce.
         cards.add(new HomeAdapter.Card(cover, title, cover.getDisplayTitle(),
-                "▶ " + list.size(), () -> {
-            List<Song> queue = new ArrayList<>(list);
-            if (reshuffle) Collections.shuffle(queue);
-            // Una mezcla siempre empieza desde el principio.
-            PlayerManager.getInstance().playSong(queue.get(0), queue);
-        }));
+                "▶ " + list.size(), () -> openCollection("MEZCLA", title, contents)));
     }
 
-    private void renderArtists(List<PlayHistory.Stat> recentStats) {
+    private List<HomeAdapter.Card> computeArtists(List<PlayHistory.Stat> recentStats) {
         Map<String, Song> latest = new LinkedHashMap<>();
         for (PlayHistory.Stat stat : recentStats) {
             Song song = byId.get(stat.songId);
@@ -294,13 +364,13 @@ public class HomeFragment extends SectionFragment {
             cards.add(new HomeAdapter.Card(entry.getValue(), name, null, null, () -> {
                 List<Song> byArtist = new ArrayList<>();
                 for (Song s : songs) if (name.equals(s.getArtist())) byArtist.add(s);
-                if (!byArtist.isEmpty()) playAndOpen(byArtist.get(0), byArtist);
+                openCollection("ARTISTA", name, byArtist);
             }));
         }
-        show(artists, cards, R.string.home_empty_history);
+        return cards;
     }
 
-    private void renderSummary(long now) {
+    private String computeSummary(long now, List<PlayHistory.Entry> hist) {
         int favorites = 0;
         long total = 0;
         for (Song s : songs) {
@@ -314,12 +384,12 @@ public class HomeFragment extends SectionFragment {
             text.append('\n').append(minutes / 60).append(" h ").append(minutes % 60)
                     .append(" min de música");
         }
-        text.append('\n').append(PlayHistory.countSince(history, now - 7 * DAY_MS))
+        text.append('\n').append(PlayHistory.countSince(hist, now - 7 * DAY_MS))
                 .append(" reproducciones en los últimos 7 días");
         Map<String, Integer> plays = new HashMap<>();
         String favoriteArtist = null;
         int most = 0;
-        for (PlayHistory.Entry entry : history) {
+        for (PlayHistory.Entry entry : hist) {
             Song song = byId.get(entry.songId);
             if (song == null || isUnknown(song.getArtist())) continue;
             int count = plays.merge(song.getArtist(), 1, Integer::sum);
@@ -329,7 +399,7 @@ public class HomeFragment extends SectionFragment {
             }
         }
         if (favoriteArtist != null) text.append("\nArtista que más escuchas: ").append(favoriteArtist);
-        binding.tvSummary.setText(text);
+        return text.toString();
     }
 
     private List<HomeAdapter.Card> statCards(List<PlayHistory.Stat> stats) {

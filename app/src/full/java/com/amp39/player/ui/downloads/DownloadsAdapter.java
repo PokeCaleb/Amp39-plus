@@ -54,6 +54,19 @@ class DownloadsAdapter extends RecyclerView.Adapter<DownloadsAdapter.VH> {
         final DownloadItem it = items.get(position);
         Context ctx = h.itemView.getContext();
         h.title.setText(it.title);
+        String thumb = it.thumbnail;
+        // El avance refresca la fila varias veces por segundo: la miniatura solo se pide una vez.
+        if (thumb == null ? h.thumbShown != null : !thumb.equals(h.thumbShown)) {
+            h.thumbShown = thumb;
+            if (thumb == null) {
+                com.bumptech.glide.Glide.with(h.thumb).clear(h.thumb);
+                h.thumb.setImageResource(R.drawable.ic_download);
+                h.thumb.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+            } else {
+                h.thumb.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                com.bumptech.glide.Glide.with(h.thumb).load(thumb).into(h.thumb);
+            }
+        }
 
         boolean running = it.status == DownloadItem.Status.DOWNLOADING;
         if (running || it.status == DownloadItem.Status.PROCESSING) {
@@ -117,12 +130,15 @@ class DownloadsAdapter extends RecyclerView.Adapter<DownloadsAdapter.VH> {
     public int getItemCount() { return items.size(); }
 
     static class VH extends RecyclerView.ViewHolder {
+        final android.widget.ImageView thumb;
+        String thumbShown;
         final TextView title, status, error;
         final LinearProgressIndicator progress;
         final MaterialButton action;
 
         VH(@NonNull View v) {
             super(v);
+            thumb = v.findViewById(R.id.dl_item_thumb);
             title = v.findViewById(R.id.dl_item_title);
             status = v.findViewById(R.id.dl_item_status);
             progress = v.findViewById(R.id.dl_item_progress);

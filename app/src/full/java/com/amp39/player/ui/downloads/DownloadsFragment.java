@@ -209,7 +209,12 @@ public class DownloadsFragment extends SectionFragment {
         });
     }
 
+    private DownloadEngine.Info previewInfo;
+    private String previewUrl;
+
     private void showPreview(DownloadEngine.Info info) {
+        previewInfo = info;
+        previewUrl = currentUrl();
         ((TextView) findViewById(R.id.dl_preview_title)).setText(info.title);
         String meta = info.uploader == null ? "" : info.uploader;
         if (info.durationSeconds > 0) {
@@ -271,7 +276,9 @@ public class DownloadsFragment extends SectionFragment {
         if (!engineReady()) return;
 
         DownloadPrefs.setLastWasVideo(requireContext(), isVideo());
-        DownloadQueue.getInstance().enqueue(requireContext(), url, isVideo());
+        DownloadEngine.Info preview = previewInfo != null && url.equals(previewUrl) ? previewInfo : null;
+        DownloadQueue.getInstance().enqueue(requireContext(), url, isVideo(),
+                preview != null ? preview.title : null, preview != null ? preview.thumbnail : null);
         Toast.makeText(requireContext(), R.string.dl_queued, Toast.LENGTH_SHORT).show();
         link.setText("");
         previewCard.setVisibility(View.GONE);

@@ -114,8 +114,9 @@ public class MainActivity extends BaseActivity {
             @Override
             public int getItemCount() { return list.size(); }
         });
-        // Solo se crean las secciones vecinas: el inicio aparece antes y el resto se arma al visitarlo.
+        // Al arrancar solo se crea la vecina; el resto se crea después (ver growOffscreenLimit).
         binding.pager.setOffscreenPageLimit(1);
+        growOffscreenLimit(list.size());
 
         for (Destination d : list) binding.navBar.addDestination(d.icon, getString(d.title));
         // El desplazamiento lateral va hacia el lado del destino elegido.
@@ -257,5 +258,23 @@ public class MainActivity extends BaseActivity {
         miniProgressHandler.removeCallbacks(miniProgressRunnable);
         super.onDestroy();
         binding = null;
+    }
+
+    /**
+     * Las demás secciones se crean poco a poco, ya con el inicio dibujado y sin tocar la
+     * pantalla: así el inicio aparece rápido y después cambiar de sección es instantáneo
+     * (todas están ya creadas), en lugar de construir cada una en medio de la animación.
+     */
+    private void growOffscreenLimit(int pages) {
+        final int[] limit = {1};
+        final Runnable[] step = new Runnable[1];
+        step[0] = () -> {
+            if (isFinishing() || isDestroyed() || binding == null) return;
+            if (limit[0] >= pages - 1) return;
+            limit[0]++;
+            binding.pager.setOffscreenPageLimit(limit[0]);
+            binding.pager.postDelayed(step[0], 450);
+        };
+        binding.pager.postDelayed(step[0], 900);
     }
 }

@@ -37,6 +37,7 @@ public final class DownloadEngine {
     }
 
     private static volatile boolean ready = false;
+    private static volatile boolean aria2Ready = false;
     private static volatile String initError = null;
 
     private DownloadEngine() {}
@@ -62,7 +63,18 @@ public final class DownloadEngine {
         }
         initError = null;
         ready = true;
+        // aria2c es opcional: por reflexión, así un fallo aquí nunca impide descargar.
+        try {
+            Class<?> c = Class.forName("com.yausername.aria2c.Aria2c");
+            Object inst = c.getMethod("getInstance").invoke(null);
+            c.getMethod("init", Context.class).invoke(inst, app);
+            aria2Ready = true;
+        } catch (Throwable t) {
+            aria2Ready = false;
+        }
     }
+
+    public static boolean isAria2Ready() { return aria2Ready; }
 
     public static boolean isReady() { return ready; }
 
@@ -91,14 +103,24 @@ public final class DownloadEngine {
 
     // ── Descarga ──────────────────────────────────────────────────────────────
 
-    private static YoutubeDLRequest buildRequest(DownloadItem item, File workDir) {
+    private static YoutubeDLRequest buildRequest(DownloadItem item, File workDir, boolean aria2) {
         DownloadOptions o = item.options;
         YoutubeDLRequest r = new YoutubeDLRequest(item.url);
 
         r.addOption("-o", new File(workDir, "%(title).150B.%(ext)s").getAbsolutePath());
         r.addOption("--windows-filenames");   // evita caracteres que dan problemas en nombres de archivo
         r.addOption("--no-mtime");
-        r.addOption("-N", "4");               // fragmentos en paralelo
+        r.addOption("-N", "8");               // fragmentos en paralelo (descarga nativa)
+        // Si YouTube frena la velocidad, yt-dlp vuelve a pedir el enlace en vez de seguir lento.
+        r.addOption("--throttled-rate", "100K");
+        r.addOption("--no-cache-dir");
+        if (aria2) {
+            r.addOption("--downloader", "libaria2c.so");
+            r.addOption("--downloader-args", "aria2c:-c -j 8 -x 8 -s 8 -k 1M --summary-interval=1");
+        }
+        // La miniatura se descarga siempre: se muestra en la lista y sirve de carátula en la app.
+        r.addOption("--write-thumbnail");
+        r.addOption("--convert-thumbnails", "jpg");
         r.addOption(o.playlist ? "--yes-playlist" : "--no-playlist");
         if (o.rateLimit != null && !o.rateLimit.isEmpty()) r.addOption("--limit-rate", o.rateLimit);
 
@@ -108,16 +130,19 @@ public final class DownloadEngine {
             r.addOption("--audio-format", o.audioFormat);
             r.addOption("--audio-quality", o.audioQuality);
             if (o.embedMetadata) r.addOption("--embed-metadata");
-            // La carátula solo se incrusta en formatos que lo admiten sin herramientas extra.
+            // Incrustar solo funciona (sin herramientas extra) en MP3 y M4A; en los demás formatos
+            // la carátula queda guardada aparte y la app la usa igual (ver DownloadService).
             if (o.embedThumbnail && ("mp3".equals(o.audioFormat) || "m4a".equals(o.audioFormat))) {
                 r.addOption("--embed-thumbnail");
-                r.addOption("--convert-thumbnails", "jpg");
             }
         } else {
             String h = o.maxHeight > 0 ? "[height<=" + o.maxHeight + "]" : "";
             r.addOption("-f", "bv*" + h + "+ba/b" + h);
             r.addOption("--merge-output-format", o.container);
             if (o.embedMetadata) r.addOption("--embed-metadata");
+            if (o.embedThumbnail && ("mp4".equals(o.container) || "mkv".equals(o.container))) {
+                r.addOption("--embed-thumbnail");
+            }
             if (o.subtitles) {
                 r.addOption("--write-subs");
                 r.addOption("--write-auto-subs");
@@ -130,10 +155,10 @@ public final class DownloadEngine {
 
     /** Descarga a {@code workDir}. Bloquea hasta terminar; usar en un hilo de trabajo. */
     public static void run(Context ctx, DownloadItem item, String processId, File workDir,
-                           Progress progress) throws Exception {
+                           boolean aria2, Progress progress) throws Exception {
         init(ctx);
         if (!ready) throw new IllegalStateException(initError != null ? initError : "Motor no iniciado");
-        YoutubeDLRequest request = buildRequest(item, workDir);
+        YoutubeDLRequest request = buildRequest(item, workDir, aria2 && aria2Ready);
         YoutubeDL.getInstance().execute(request, processId,
                 (percent, eta, line) -> {
                     progress.onProgress(percent, eta, line);
@@ -166,6 +191,31 @@ public final class DownloadEngine {
             if (video ? VIDEO_EXT.contains(ext) : AUDIO_EXT.contains(ext)) out.add(f);
         }
         return out;
+    }
+
+    private static final Set<String> IMAGE_EXT = new HashSet<>(Arrays.asList("jpg", "jpeg", "png", "webp"));
+
+    /**
+     * La miniatura descargada para {@code base} (nombre del archivo sin extensión). Con
+     * {@code settled} solo se aceptan archivos que ya no se están escribiendo.
+     * Si no hay una con ese nombre, devuelve cualquier imagen de la carpeta (descargas de un solo archivo).
+     */
+    public static File findThumbnail(File workDir, String base, boolean settled) {
+        File[] files = workDir.listFiles();
+        if (files == null) return null;
+        Arrays.sort(files);
+        File any = null, exact = null;
+        long now = System.currentTimeMillis();
+        for (File f : files) {
+            if (!f.isFile() || f.length() == 0) continue;
+            String name = f.getName();
+            int dot = name.lastIndexOf('.');
+            if (dot < 0 || !IMAGE_EXT.contains(name.substring(dot + 1).toLowerCase(Locale.ROOT))) continue;
+            if (settled && now - f.lastModified() < 600) continue;
+            if (any == null || name.toLowerCase(Locale.ROOT).endsWith(".jpg")) any = f;
+            if (base != null && name.substring(0, dot).equals(base)) exact = f;
+        }
+        return exact != null ? exact : any;
     }
 
     // ── Actualizar yt-dlp ─────────────────────────────────────────────────────

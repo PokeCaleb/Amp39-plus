@@ -55,6 +55,9 @@ public final class DownloadPrefs {
     public static void setRateLimit(Context c, String v) { p(c).edit().putString("rate_limit", v).apply(); }
     public static int concurrent(Context c) { return p(c).getInt("concurrent", 2); }
     public static void setConcurrent(Context c, int v) { p(c).edit().putInt("concurrent", v).apply(); }
+    /** Descarga acelerada con aria2c (varias conexiones). Si falla, se reintenta sin ella. */
+    public static boolean fastDownload(Context c) { return p(c).getBoolean("fast_download", true); }
+    public static void setFastDownload(Context c, boolean v) { p(c).edit().putBoolean("fast_download", v).apply(); }
     public static boolean nightlyUpdates(Context c) { return p(c).getBoolean("nightly", false); }
     public static void setNightlyUpdates(Context c, boolean v) { p(c).edit().putBoolean("nightly", v).apply(); }
 

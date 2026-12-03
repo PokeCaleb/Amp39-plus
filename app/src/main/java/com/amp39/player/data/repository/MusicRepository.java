@@ -268,7 +268,7 @@ public class MusicRepository {
 
                 // ── Fase 2: lecturas lentas (etiquetas y portadas) en paralelo y por lotes; ──
                 // cada lote se guarda al terminar, así la lista se va llenando sola.
-                final int BATCH = 60;
+                final int BATCH = 300;
                 boolean writeOk = true;
                 java.util.concurrent.ExecutorService pool =
                         java.util.concurrent.Executors.newFixedThreadPool(3);
@@ -507,6 +507,9 @@ public class MusicRepository {
         }
         return scan;
     }
+
+    /** El id que tendrá una canción con ese id de documento SAF (lo usan las descargas). */
+    public static long predictSongId(String docId) { return idForDoc(docId); }
 
     /** ID estable (mismo cálculo de siempre, para no invalidar datos ya guardados). */
     private static long idForDoc(String docId) {

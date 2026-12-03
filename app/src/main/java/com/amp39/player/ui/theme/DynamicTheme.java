@@ -1,5 +1,6 @@
 package com.amp39.player.ui.theme;
 
+import android.animation.Animator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -51,6 +52,17 @@ public final class DynamicTheme {
     private DynamicPalette current;
     private ValueAnimator animator;
     private final List<View> followed = new ArrayList<>();
+    /** Durante la transición solo se pintan las pantallas visibles; al final, todas. */
+    private boolean animating = false;
+    private long lastFramePaint = 0L;
+    private final android.graphics.Rect scratchRect = new android.graphics.Rect();
+    private static final java.util.HashMap<String, String[]> ROLES = new java.util.HashMap<>();
+
+    private static String[] rolesOf(String tag) {
+        String[] r = ROLES.get(tag);
+        if (r == null) { r = tag.split(" "); ROLES.put(tag, r); }
+        return r;
+    }
 
     public DynamicTheme(BaseActivity activity) {
         this.activity = activity;
@@ -161,9 +173,26 @@ public final class DynamicTheme {
         }
         animator = ValueAnimator.ofFloat(0f, 1f);
         animator.setDuration(TRANSITION_MS);
+        animating = true;
         animator.addUpdateListener(a -> {
-            current = DynamicPalette.blend(start, target, (float) a.getAnimatedValue());
+            float t = (float) a.getAnimatedValue();
+            long now = android.os.SystemClock.uptimeMillis();
+            // Repintar todo el árbol es caro: durante la transición se hace como máximo ~30
+            // veces por segundo; el último cuadro siempre se pinta.
+            if (t < 1f && now - lastFramePaint < 33) return;
+            lastFramePaint = now;
+            current = DynamicPalette.blend(start, target, t);
             apply();
+        });
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            private boolean canceled;
+            @Override public void onAnimationCancel(Animator a) { canceled = true; }
+            @Override public void onAnimationEnd(Animator a) {
+                if (canceled) return;          // otra transición toma el relevo
+                animating = false;
+                current = target;
+                apply();                       // pintado completo, también las pantallas fuera de vista
+            }
         });
         animator.start();
     }
@@ -181,11 +210,16 @@ public final class DynamicTheme {
     }
 
     private void paint(View view, boolean insideActive) {
+        // Páginas del ViewPager que están fuera de pantalla: se pintan al terminar la transición.
+        if (animating && view.getParent() instanceof RecyclerView
+                && (view.getVisibility() != View.VISIBLE || !view.getGlobalVisibleRect(scratchRect))) {
+            return;
+        }
         boolean active = insideActive;
         Object tag = view.getTag();
         if (tag instanceof String) {
-            List<String> roles = Arrays.asList(((String) tag).split(" "));
-            if (roles.contains("songCard")) active = view.isActivated();
+            String[] roles = rolesOf((String) tag);
+            for (String role : roles) if (role.equals("songCard")) { active = view.isActivated(); break; }
             for (String role : roles) paintRole(view, role, active);
         }
         if (view instanceof RecyclerView) watch((RecyclerView) view);

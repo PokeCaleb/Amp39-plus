@@ -49,6 +49,10 @@ public final class DownloadQueue {
                             o.getBoolean("video"), DownloadPrefs.snapshot(ctx));
                     item.title = o.optString("title", item.url);
                     item.date = o.optLong("date", 0L);
+                    item.thumbnail = o.has("thumb") ? o.getString("thumb") : null;
+                    // Una miniatura temporal que ya no existe no se puede mostrar.
+                    if (item.thumbnail != null && item.thumbnail.startsWith("/")
+                            && !new java.io.File(item.thumbnail).exists()) item.thumbnail = null;
                     item.status = DownloadItem.Status.valueOf(o.getString("status"));
                     item.error = o.has("error") ? o.getString("error") : null;
                     // Si la app se cerró a media descarga, queda como fallida (se puede reintentar).
@@ -78,6 +82,7 @@ public final class DownloadQueue {
                 o.put("date", item.date);
                 o.put("status", item.status.name());
                 if (item.error != null) o.put("error", item.error);
+                if (item.thumbnail != null) o.put("thumb", item.thumbnail);
                 array.put(o);
             }
         } catch (JSONException e) {
@@ -93,10 +98,17 @@ public final class DownloadQueue {
 
     /** Añade una descarga con los ajustes actuales y arranca el servicio. */
     public DownloadItem enqueue(Context ctx, String url, boolean video) {
+        return enqueue(ctx, url, video, null, null);
+    }
+
+    /** Igual, pero con el título y la miniatura que ya se conocen por la vista previa. */
+    public DownloadItem enqueue(Context ctx, String url, boolean video, String title, String thumbnail) {
         load(ctx);
         DownloadItem item;
         synchronized (this) {
             item = new DownloadItem(ids.getAndIncrement(), url, video, DownloadPrefs.snapshot(ctx));
+            if (title != null && !title.isEmpty()) item.title = title;
+            if (thumbnail != null && !thumbnail.isEmpty()) item.thumbnail = thumbnail;
             items.add(0, item);
         }
         save(ctx);

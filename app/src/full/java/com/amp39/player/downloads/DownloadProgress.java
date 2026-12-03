@@ -13,6 +13,7 @@ final class DownloadProgress {
 
     private static final Pattern FORMATS = Pattern.compile("Downloading \\d+ format\\(s\\):\\s*(\\S+)");
     private static final Pattern ITEM = Pattern.compile("^\\[download\\] Downloading (?:item|video) (\\d+) of (\\d+)");
+    private static final Pattern ARIA = Pattern.compile("\\[#\\w+\\s[^\\]]*?\\((\\d+)%\\)");
     private static final Pattern PERCENT = Pattern.compile("^\\[download\\]\\s+(\\d+(?:\\.\\d+)?)%");
     private static final Pattern AUXILIARY = Pattern.compile(
             "\\.(vtt|srt|ass|lrc|ttml|srv\\d|json3?|jpe?g|png|webp)$");
@@ -52,6 +53,16 @@ final class DownloadProgress {
             processing = false;
             return;
         }
+        m = ARIA.matcher(l);
+        if (m.find() && !auxiliary) {
+            double current = Math.min(100, Double.parseDouble(m.group(1))) / 100.0;
+            int index = Math.min(Math.max(part, 1), parts);
+            double ofItem = (index - 1 + current) / parts;
+            double total = (Math.min(item, items) - 1 + ofItem) / items * 100;
+            percent = Math.max(percent, (int) Math.min(99, total));
+            processing = false;
+            return;
+        }
         m = PERCENT.matcher(l);
         if (m.find()) {
             if (auxiliary) return;
@@ -74,6 +85,12 @@ final class DownloadProgress {
     }
 
     int percent() { return percent; }
+
+    /** Vuelve a empezar (reintento del mismo elemento con otro descargador). */
+    void reset() {
+        parts = 1; part = 0; item = 1; items = 1;
+        auxiliary = false; processing = false; percent = 0;
+    }
 
     boolean isProcessing() { return processing; }
 }

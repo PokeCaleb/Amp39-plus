@@ -34,7 +34,17 @@ public final class LocateButton {
             @Override public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) { refresh.run(); }
         });
         // Cambios en el contenido (filtros, reordenar, recargar la biblioteca).
-        list.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> refresh.run());
+        list.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) refresh.run();   // solo si cambió el tamaño
+        });
+        if (list.getAdapter() != null) {
+            list.getAdapter().registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+                @Override public void onChanged() { list.post(refresh); }
+                @Override public void onItemRangeInserted(int s, int c) { list.post(refresh); }
+                @Override public void onItemRangeRemoved(int s, int c) { list.post(refresh); }
+                @Override public void onItemRangeMoved(int a, int b, int c) { list.post(refresh); }
+            });
+        }
 
         button.setOnClickListener(v -> {
             Song cur = PlayerManager.getInstance().getCurrentSongValue();
@@ -51,6 +61,10 @@ public final class LocateButton {
         Song cur = PlayerManager.getInstance().getCurrentSongValue();
         int pos = cur != null ? find.applyAsInt(cur.getId()) : -1;
         boolean show = pos >= 0 && !isVisible(list, pos);
+        Object last = button.getTag(com.amp39.player.R.id.dynamic_theme_listener);
+        // Se llama en cada desplazamiento: solo se anima cuando el estado realmente cambia.
+        if (last instanceof Boolean && (Boolean) last == show) return;
+        button.setTag(com.amp39.player.R.id.dynamic_theme_listener, show);
         if (show) {
             if (button.getVisibility() != View.VISIBLE) {
                 button.setVisibility(View.VISIBLE);
