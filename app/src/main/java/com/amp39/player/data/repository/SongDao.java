@@ -6,7 +6,7 @@ import com.amp39.player.data.model.Song;
 import java.util.List;
 
 @Dao
-interface SongDao {
+public interface SongDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertAll(List<Song> songs);

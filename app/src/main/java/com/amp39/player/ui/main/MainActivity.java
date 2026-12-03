@@ -192,7 +192,7 @@ public class MainActivity extends BaseActivity {
             ViewAnimUtils.animateMiniPlayerVisibility(binding.miniPlayer, true);
             binding.tvMiniTitle.setText(song.getDisplayTitle());
             binding.tvMiniArtist.setText(song.getArtist());
-            CoverLoader.load(binding.ivMiniCover, song);
+            CoverLoader.loadKeepingCurrent(binding.ivMiniCover, song);
         });
         pm.getIsPlaying().observe(this, playing ->
                 binding.btnMiniPlayPause.setImageResource(
@@ -202,7 +202,7 @@ public class MainActivity extends BaseActivity {
                 .observe(this, id -> {
                     com.amp39.player.data.model.Song current = pm.getCurrentSongValue();
                     if (id != null && current != null && current.getId() == id) {
-                        CoverLoader.load(binding.ivMiniCover, current);
+                        CoverLoader.loadKeepingCurrent(binding.ivMiniCover, current);
                     }
                 });
 

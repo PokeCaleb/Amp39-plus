@@ -2,4 +2,5 @@
 <resources>
     <item name="dynamic_theme_listener" type="id" />
     <item name="standaloneContainer" type="id" />
+    <item name="cover_key" type="id" />
 </resources>

@@ -38,12 +38,31 @@ public final class CoverLoader {
             }
             context = ((ContextWrapper) context).getBaseContext();
         }
+        view.setTag(R.id.cover_key, null);
         Glide.with(view.getContext()).clear(view);
     }
 
-    public static void load(ImageView view, Song song) {
-        Glide.with(view).clear(view);
-        view.setImageResource(R.drawable.ic_default_album_art);
+    /** Fila de una lista: si la fila ya muestra esa carátula, no se vuelve a cargar (sin parpadeo). */
+    public static void load(ImageView view, Song song) { load(view, song, false); }
+
+    /**
+     * Reproductor pequeño: mientras llega la nueva carátula se queda la anterior en vez de
+     * mostrar un instante la imagen por defecto.
+     */
+    public static void loadKeepingCurrent(ImageView view, Song song) { load(view, song, true); }
+
+    private static void load(ImageView view, Song song, boolean keepCurrent) {
+        Object signature = CoverSignatureManager.getInstance(view.getContext())
+                .signatureFor(song.getId());
+        String key = song.getId() + "|" + song.getCustomCoverPath() + "|" + signature;
+        if (key.equals(view.getTag(R.id.cover_key)) && view.getDrawable() != null) return;
+        view.setTag(R.id.cover_key, key);
+
+        android.graphics.drawable.Drawable current = keepCurrent ? view.getDrawable() : null;
+        if (!keepCurrent) {
+            Glide.with(view).clear(view);
+            view.setImageResource(R.drawable.ic_default_album_art);
+        }
         // El tamaño sale del layout para que el radio de las esquinas sea siempre el mismo.
         ViewGroup.LayoutParams size = view.getLayoutParams();
         int radius = Math.round(CORNER_DP * view.getResources().getDisplayMetrics().density);
@@ -53,7 +72,8 @@ public final class CoverLoader {
                         .signatureFor(song.getId()))
                 .override(size.width, size.height)
                 .transform(new FitCenter(), new RoundedCorners(radius))
-                .placeholder(R.drawable.ic_default_album_art)
+                .placeholder(current != null ? current
+                        : view.getResources().getDrawable(R.drawable.ic_default_album_art, null))
                 .error(R.drawable.ic_default_album_art)
                 .dontAnimate()
                 .into(view);

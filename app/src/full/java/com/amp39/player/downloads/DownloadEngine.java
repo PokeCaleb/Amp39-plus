@@ -161,7 +161,32 @@ public final class DownloadEngine {
 
     // ── Información del enlace ────────────────────────────────────────────────
 
+    private static final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>
+            analyzing = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Si ese enlace se está analizando ahora mismo, espera a que termine (máx. maxMs). Así una
+     * descarga pedida con el análisis a medias no repite los ~20 s de JavaScript: usa su resultado.
+     */
+    public static void awaitAnalysis(String url, long maxMs) {
+        java.util.concurrent.CountDownLatch l = url == null ? null : analyzing.get(url);
+        if (l == null) return;
+        try { l.await(maxMs, java.util.concurrent.TimeUnit.MILLISECONDS); }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
     public static Info fetchInfo(Context ctx, String url) throws Exception {
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        analyzing.put(url, latch);
+        try {
+            return fetchInfoImpl(ctx, url);
+        } finally {
+            analyzing.remove(url, latch);
+            latch.countDown();
+        }
+    }
+
+    private static Info fetchInfoImpl(Context ctx, String url) throws Exception {
         init(ctx);
         if (!ready) throw new IllegalStateException(initError != null ? initError : "Motor no iniciado");
         YoutubeDLRequest request = new YoutubeDLRequest(url);

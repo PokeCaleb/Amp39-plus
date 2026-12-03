@@ -248,4 +248,11 @@ Este programa se ofrece sin garantía de ningún tipo.</string>
     <string name="repeat_all">Repetir toda la lista</string>
     <string name="repeat_one">Repetir esta canción</string>
     <string name="repeat_off">Repetición desactivada</string>
+    <string name="widget_name_card">Amp39+ Tarjeta</string>
+    <string name="widget_name_bar">Amp39+ Barra</string>
+    <string name="widget_name_square">Amp39+ Cuadrado</string>
+    <string name="widget_desc_card">Carátula, título y controles con favoritos</string>
+    <string name="widget_desc_bar">Barra delgada de una fila</string>
+    <string name="widget_desc_square">Carátula grande con los controles encima</string>
+    <string name="remove_from_favorites">Quitar de favoritos</string>
 </resources>

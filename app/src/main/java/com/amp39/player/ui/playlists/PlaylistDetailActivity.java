@@ -413,7 +413,7 @@ public class PlaylistDetailActivity extends BaseActivity
             com.amp39.player.utils.ViewAnimUtils.animateMiniPlayerVisibility(binding.miniPlayer, true);
             binding.tvMiniTitle.setText(song.getDisplayTitle()); // FIX: mostraba el título original, no el personalizado
             binding.tvMiniArtist.setText(song.getArtist());
-            com.amp39.player.ui.common.CoverLoader.load(binding.ivMiniCover, song);
+            com.amp39.player.ui.common.CoverLoader.loadKeepingCurrent(binding.ivMiniCover, song);
         });
         pm.getIsPlaying().observe(this, playing ->
                 binding.btnMiniPlayPause.setImageResource(

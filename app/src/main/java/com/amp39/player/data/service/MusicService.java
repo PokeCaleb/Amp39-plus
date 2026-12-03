@@ -27,6 +27,9 @@ import androidx.media3.session.MediaSessionService;
 import androidx.media3.session.SessionCommand;
 import androidx.media3.session.SessionResult;
 import com.amp39.player.R;
+import android.app.PendingIntent;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Player;
 
 /**
  * Foreground service that holds the MediaSession and ExoPlayer instance.
@@ -46,6 +49,17 @@ public class MusicService extends MediaSessionService {
     public static final String ACTION_SHUTDOWN = "com.amp39.player.action.SHUTDOWN";
     private static final SessionCommand SHUTDOWN_COMMAND =
             new SessionCommand(ACTION_SHUTDOWN, Bundle.EMPTY);
+    /** Botón de corazón de la notificación: marca o quita de favoritos la canción actual. */
+    public static final String ACTION_FAVORITE = "com.amp39.player.action.FAVORITE";
+    private static final SessionCommand FAVORITE_COMMAND =
+            new SessionCommand(ACTION_FAVORITE, Bundle.EMPTY);
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private long currentSongId = 0L;
+    private boolean currentFavorite = false;
+    private final FavoriteSync.Listener favoriteListener = (id, fav) -> mainHandler.post(() -> {
+        if (id == currentSongId) { currentFavorite = fav; refreshCustomLayout(); }
+    });
 
     private MediaSession mediaSession;
     private ExoPlayer player;
@@ -100,16 +114,10 @@ public class MusicService extends MediaSessionService {
         player.addListener(playTracker);
         player.addListener(new ShuffleController(player));
 
-        // Botón "Apagar" en la notificación: es la forma de apagar la app cuando ya no está abierta.
-        CommandButton shutdownButton = new CommandButton.Builder()
-                .setDisplayName(getString(R.string.shutdown_action))
-                .setIconResId(R.drawable.ic_power)
-                .setSessionCommand(SHUTDOWN_COMMAND)
-                .build();
-
         mediaSession = new MediaSession.Builder(this, player)
                 .setId("Amp39Session")
-                .setCustomLayout(ImmutableList.of(shutdownButton))
+                .setSessionActivity(openAppIntent())
+                .setCustomLayout(buildCustomLayout())
                 .setCallback(new MediaSession.Callback() {
                     /**
                      * El servicio está exportado (el sistema necesita controlar la sesión),
@@ -126,7 +134,8 @@ public class MusicService extends MediaSessionService {
                             return new MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                                     .setAvailableSessionCommands(
                                             MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
-                                                    .buildUpon().add(SHUTDOWN_COMMAND).build())
+                                                    .buildUpon().add(SHUTDOWN_COMMAND)
+                                                    .add(FAVORITE_COMMAND).build())
                                     .build();
                         }
                         return MediaSession.ConnectionResult.reject();
@@ -136,6 +145,11 @@ public class MusicService extends MediaSessionService {
                     public ListenableFuture<SessionResult> onCustomCommand(
                             MediaSession session, MediaSession.ControllerInfo controller,
                             SessionCommand customCommand, Bundle args) {
+                        if (ACTION_FAVORITE.equals(customCommand.customAction)) {
+                            FavoriteSync.toggleAsync(MusicService.this, currentSongId);
+                            return Futures.immediateFuture(
+                                    new SessionResult(SessionResult.RESULT_SUCCESS));
+                        }
                         if (ACTION_SHUTDOWN.equals(customCommand.customAction)) {
                             shutdown();
                             return Futures.immediateFuture(
@@ -146,6 +160,16 @@ public class MusicService extends MediaSessionService {
                     }
                 })
                 .build();
+
+        // El corazón de la notificación sigue a la canción actual y a los cambios de favorito.
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
+                trackCurrentItem(item);
+            }
+        });
+        FavoriteSync.add(favoriteListener);
+        trackCurrentItem(player.getCurrentMediaItem());
 
         // Use Media3's default provider — it reads artworkUri from MediaMetadata
         // and displays it as the notification large icon automatically.
@@ -159,8 +183,54 @@ public class MusicService extends MediaSessionService {
         setMediaNotificationProvider(notifProvider);
     }
 
+    private PendingIntent openAppIntent() {
+        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        if (launch == null) launch = new Intent(this, com.amp39.player.ui.main.MainActivity.class);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(this, 0, launch,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private ImmutableList<CommandButton> buildCustomLayout() {
+        CommandButton fav = new CommandButton.Builder()
+                .setDisplayName(getString(currentFavorite
+                        ? R.string.remove_from_favorites : R.string.add_to_favorites))
+                .setIconResId(currentFavorite ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline)
+                .setSessionCommand(FAVORITE_COMMAND)
+                .build();
+        // Botón "Apagar": es la forma de apagar la app cuando ya no está abierta.
+        CommandButton shutdown = new CommandButton.Builder()
+                .setDisplayName(getString(R.string.shutdown_action))
+                .setIconResId(R.drawable.ic_power)
+                .setSessionCommand(SHUTDOWN_COMMAND)
+                .build();
+        return ImmutableList.of(fav, shutdown);
+    }
+
+    private void refreshCustomLayout() {
+        if (mediaSession != null) mediaSession.setCustomLayout(buildCustomLayout());
+    }
+
+    private void trackCurrentItem(@Nullable MediaItem item) {
+        long id = 0L;
+        try { if (item != null) id = Long.parseLong(item.mediaId); } catch (NumberFormatException ignored) {}
+        currentSongId = id;
+        currentFavorite = false;
+        refreshCustomLayout();
+        if (id > 0) {
+            final long wanted = id;
+            FavoriteSync.queryAsync(this, id, fav -> mainHandler.post(() -> {
+                if (wanted == currentSongId && fav != currentFavorite) {
+                    currentFavorite = fav;
+                    refreshCustomLayout();
+                }
+            }));
+        }
+    }
+
     @Override
     public void onDestroy() {
+        FavoriteSync.remove(favoriteListener);
         playTracker.release();
         mediaSession.release();
         player.release();

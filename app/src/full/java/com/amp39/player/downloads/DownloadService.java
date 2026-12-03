@@ -147,7 +147,11 @@ public class DownloadService extends Service {
                 }
             };
             boolean fast = DownloadPrefs.fastDownload(this) && DownloadEngine.isAria2Ready();
+            // Si el enlace se está analizando, se espera ese resultado en vez de repetir el análisis.
+            DownloadEngine.awaitAnalysis(item.url, 90_000);
+            if (queue.isStopped(item, attempt)) throw new IOException("Cancelada");
             boolean reuse = DownloadEngine.hasFreshInfo(this, item);
+            android.util.Log.i("Amp39DL", "Análisis reutilizado: " + reuse);
             // Del más rápido al más seguro: con el análisis ya hecho y aria2c; si algo falla se
             // reintenta con otro método (nuevo análisis, y por último el descargador normal).
             // Cada plan: {aria2c, reusar análisis, cliente sin JavaScript}.

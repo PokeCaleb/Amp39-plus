@@ -123,6 +123,7 @@ public class MusicRepository {
         fastExecutor.execute(() -> {
             long order = favorite ? System.currentTimeMillis() : 0L;
             db().songDao().setFavoriteWithOrder(songId, favorite, order);
+            com.amp39.player.data.service.FavoriteSync.notifyChanged(appContext, songId, favorite);
         });
     }
 

@@ -207,7 +207,7 @@ public class CollectionActivity extends BaseActivity implements PlaylistSongsAda
             ViewAnimUtils.animateMiniPlayerVisibility(binding.miniPlayer, true);
             binding.tvMiniTitle.setText(song.getDisplayTitle());
             binding.tvMiniArtist.setText(song.getArtist());
-            CoverLoader.load(binding.ivMiniCover, song);
+            CoverLoader.loadKeepingCurrent(binding.ivMiniCover, song);
         });
         pm.getIsPlaying().observe(this, playing ->
                 binding.btnMiniPlayPause.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play));
