@@ -63,15 +63,15 @@ La primera vez que abres la app aparece una guía corta, de menos de un minuto, 
 
 Puedes omitir la guía y configurar todo después en **Ajustes > Carpetas**. Tras elegir tu carpeta de música, la app hace un primer escaneo automático. A partir de ahí, la biblioteca solo se actualiza cuando tú lo indicas.
 
-![Onboarding](docs/img/onboarding.png)
-
-*Espacio para la captura de la guía de bienvenida. Descripción sugerida: explica las tres carpetas y permite elegirlas paso a paso.*
+<img src="docs/img/onboarding.png" width="300"/> <img src="docs/img/onboarding_2.png" width="300"/>
+<img src="docs/img/onboarding_3.png" width="300"/> <img src="docs/img/onboarding_4.png" width="300"/>
+<img src="docs/img/onboarding_5.png" width="300"/> <img src="docs/img/onboarding_6.png" width="300"/>
 
 ---
 
 ## Pantallas y funciones
 
-Cada sección incluye un espacio para la imagen de la pantalla. Guarda las capturas en `docs/img/` con el nombre que aparece en cada imagen y se mostrarán solas.
+A continuación se mostrarán las pantallas cun una descripción de lo que puedes hacer en cada una.
 
 ### Inicio
 
