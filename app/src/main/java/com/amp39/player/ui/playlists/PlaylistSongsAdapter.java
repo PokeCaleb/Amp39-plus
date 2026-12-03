@@ -96,6 +96,16 @@ public class PlaylistSongsAdapter extends RecyclerView.Adapter<PlaylistSongsAdap
     @Override public long getItemId(int position) { return songs.get(position).getId(); }
 
     @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView rv) {
+        super.onAttachedToRecyclerView(rv);
+        // Sin la animación de "cambio", un favorito o un cambio de canción no crea una fila nueva
+        // (que cargaba la carátula desde cero y la hacía desaparecer un instante).
+        RecyclerView.ItemAnimator a = rv.getItemAnimator();
+        if (a instanceof androidx.recyclerview.widget.SimpleItemAnimator)
+            ((androidx.recyclerview.widget.SimpleItemAnimator) a).setSupportsChangeAnimations(false);
+    }
+
+    @Override
     public void onViewRecycled(@NonNull ViewHolder holder) {
         super.onViewRecycled(holder);
         holder.b.ivSongCover.setTag(null);
@@ -148,12 +158,8 @@ public class PlaylistSongsAdapter extends RecyclerView.Adapter<PlaylistSongsAdap
             updateDragHandle(showDragHandles);
             updateFavoriteIcon(song.isFavorite());
 
-            // Solo recargar portada si cambió el path respecto al último bind
-            String newPath = song.getCustomCoverPath();
-            if (!java.util.Objects.equals(newPath, (String) b.ivSongCover.getTag())) {
-                b.ivSongCover.setTag(newPath);
-                loadCover(b.getRoot().getContext(), song);
-            }
+            // CoverLoader reconoce si la fila ya muestra esa carátula y en ese caso no la recarga.
+            loadCover(b.getRoot().getContext(), song);
 
             b.btnFavorite.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();

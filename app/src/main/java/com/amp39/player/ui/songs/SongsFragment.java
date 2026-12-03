@@ -413,14 +413,18 @@ public class SongsFragment extends SectionFragment implements SongsAdapter.OnSon
             playingSong = viewModel.getSongByIdLive(playing.getId());
             playingSong.observe(getViewLifecycleOwner(), updated -> {
                 if (updated == null) return;
-                adapter.invalidateCover(requireContext(), updated.getId());
-                searchAdapter.notifyCoverChanged(updated.getId());
+                // Este observador también se dispara al cambiar de canción y al marcar un
+                // favorito (cambia la fila de la base de datos). Solo se recarga la carátula
+                // si de verdad cambió: si no, la fila parpadeaba con cada cambio.
                 for (Song s : allSongs) {
                     if (s.getId() == updated.getId()) {
+                        if (java.util.Objects.equals(s.getCustomCoverPath(), updated.getCustomCoverPath())) return;
                         s.setCustomCoverPath(updated.getCustomCoverPath());
                         break;
                     }
                 }
+                adapter.invalidateCover(requireContext(), updated.getId());
+                searchAdapter.notifyCoverChanged(updated.getId());
             });
         });
     }
