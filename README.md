@@ -71,7 +71,7 @@ Puedes omitir la guía y configurar todo después en **Ajustes > Carpetas**. Tra
 
 ## Pantallas y funciones
 
-A continuación se mostrarán las pantallas cun una descripción de lo que puedes hacer en cada una.
+A continuación se mostrarán las pantallas con una descripción de lo que puedes hacer en cada una.
 
 ### Inicio
 
