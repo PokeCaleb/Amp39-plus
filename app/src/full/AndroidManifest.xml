@@ -18,6 +18,10 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".ui.downloads.DownloadHistoryActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+        <activity
             android:name=".ui.downloads.DownloadSettingsActivity"
             android:exported="false"
             android:parentActivityName=".ui.downloads.DownloadsActivity" />

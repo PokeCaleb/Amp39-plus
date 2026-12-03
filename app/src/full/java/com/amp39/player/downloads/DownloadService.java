@@ -116,7 +116,14 @@ public class DownloadService extends Service {
         final DownloadProgress tracker = new DownloadProgress();
         try {
             if (queue.isStopped(item, attempt)) throw new IOException("Cancelada");
+            final long startedAt = SystemClock.elapsedRealtime();
             final DownloadEngine.Progress onProgress = (percent, eta, line) -> {
+                // Para medir en qué fase se va el tiempo (Logcat, etiqueta Amp39DL).
+                if (line != null && !line.isEmpty() && !line.startsWith("[download] ")
+                        || (line != null && line.contains("Destination"))) {
+                    android.util.Log.i("Amp39DL", "+" + (SystemClock.elapsedRealtime() - startedAt)
+                            + " ms  " + (line.length() > 140 ? line.substring(0, 140) : line));
+                }
                 // Cubre una cancelación pedida antes de que el proceso quedara registrado.
                 if (queue.isStopped(item, attempt)) {
                     DownloadEngine.cancel(processId);
@@ -140,16 +147,34 @@ public class DownloadService extends Service {
                 }
             };
             boolean fast = DownloadPrefs.fastDownload(this) && DownloadEngine.isAria2Ready();
-            try {
-                DownloadEngine.run(this, item, processId, work, fast, onProgress);
-            } catch (Exception first) {
-                // Si aria2c falla con algún sitio o formato, se reintenta con el descargador normal.
-                if (!fast || queue.isStopped(item, attempt)) throw first;
-                File[] leftovers = work.listFiles();
-                if (leftovers != null) for (File x : leftovers) deleteRecursively(x);
-                tracker.reset();
-                DownloadEngine.run(this, item, processId, work, false, onProgress);
+            boolean reuse = DownloadEngine.hasFreshInfo(this, item);
+            // Del más rápido al más seguro: con el análisis ya hecho y aria2c; si algo falla se
+            // reintenta con otro método (nuevo análisis, y por último el descargador normal).
+            // Cada plan: {aria2c, reusar análisis, cliente sin JavaScript}.
+            java.util.List<boolean[]> plans = new java.util.ArrayList<>();
+            if (reuse) plans.add(new boolean[]{fast, true, false});
+            plans.add(new boolean[]{fast, false, false});
+            if (fast) plans.add(new boolean[]{false, false, false});
+            Exception failure = null;
+            for (int i = 0; i < plans.size(); i++) {
+                if (i > 0) {
+                    if (queue.isStopped(item, attempt)) break;
+                    File[] leftovers = work.listFiles();
+                    if (leftovers != null) for (File x : leftovers) deleteRecursively(x);
+                    tracker.reset();
+                }
+                try {
+                    DownloadEngine.run(this, item, processId, work, plans.get(i)[0], plans.get(i)[1], plans.get(i)[2], onProgress);
+                    failure = null;
+                    break;
+                } catch (Exception e) {
+                    failure = e;
+                }
             }
+            android.util.Log.i("Amp39DL", "Caché yt-dlp: " + DownloadEngine.cacheSummary());
+            android.util.Log.i("Amp39DL", "Descarga terminada en "
+                    + (SystemClock.elapsedRealtime() - startedAt) + " ms");
+            if (failure != null) throw failure;
             if (!queue.setStatusIfRunning(item, attempt, DownloadItem.Status.PROCESSING)) {
                 throw new IOException("Cancelada");
             }
@@ -166,6 +191,7 @@ public class DownloadService extends Service {
             for (File f : outputs) {
                 android.net.Uri saved = SafSaver.copyToTree(this, tree, f, () -> queue.isStopped(item, attempt));
                 item.title = stripExtension(f.getName());
+                if (saved != null) item.fileUri = saved.toString();
                 if (!item.video) {
                     File own = DownloadEngine.findThumbnail(work, stripExtension(f.getName()), false);
                     saveSongCover(saved, own != null ? own : thumb);

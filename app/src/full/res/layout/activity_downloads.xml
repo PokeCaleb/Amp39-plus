@@ -200,29 +200,18 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/dl_settings" />
 
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dl_history"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/dl_list_title"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                    android:textColor="?attr/colorPrimary"
-                    android:letterSpacing="0.12"
-        android:tag="accentText" />
-                <com.google.android.material.button.MaterialButton
-                    android:tag="textButton"
-                    android:id="@+id/dl_clear"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dl_clear" />
-            </LinearLayout>
+                android:layout_marginTop="12dp"
+                android:gravity="start|center_vertical"
+                android:text="@string/dl_list_title"
+                android:textAllCaps="false"
+                app:icon="@drawable/ic_chevron_right"
+                app:iconGravity="end"
+                android:tag="textButton" />
 
             <TextView
                 android:id="@+id/dl_empty"

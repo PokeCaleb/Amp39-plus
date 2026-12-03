@@ -39,6 +39,11 @@ public final class DownloadEngine {
     private static volatile boolean ready = false;
     private static volatile boolean aria2Ready = false;
     private static volatile String initError = null;
+    /** Caché de yt-dlp (reproductor de YouTube ya analizado): evita repetir ese trabajo en cada descarga. */
+    private static volatile File cacheDir;
+    private static volatile Context appContext;
+    private static volatile String jsRuntimeArg;       // "quickjs:/ruta/libqjs.so" o "" si no aplica
+    private static volatile boolean jsRuntimeResolved = false;
 
     private DownloadEngine() {}
 
@@ -48,6 +53,10 @@ public final class DownloadEngine {
     public static synchronized void init(Context ctx) {
         if (ready) return;
         Context app = ctx.getApplicationContext();
+        appContext = app;
+        cacheDir = new File(app.getCacheDir(), "ytdlp");
+        //noinspection ResultOfMethodCallIgnored
+        cacheDir.mkdirs();
         try {
             YoutubeDL.getInstance().init(app);
         } catch (Exception e) {
@@ -76,6 +85,76 @@ public final class DownloadEngine {
 
     public static boolean isAria2Ready() { return aria2Ready; }
 
+    /** Diagnóstico: carpetas y tamaños de la caché de yt-dlp (para saber si guarda el análisis de JS). */
+    public static String cacheSummary() {
+        File d = cacheDir;
+        if (d == null || !d.isDirectory()) return "(sin carpeta)";
+        StringBuilder sb = new StringBuilder();
+        File[] subs = d.listFiles();
+        if (subs == null || subs.length == 0) return "(vacía)";
+        for (File s : subs) {
+            long size = 0; int n = 0;
+            java.util.ArrayDeque<File> st = new java.util.ArrayDeque<>();
+            st.push(s);
+            while (!st.isEmpty()) {
+                File f = st.pop();
+                File[] k = f.listFiles();
+                if (k == null) { size += f.length(); n++; } else for (File c : k) st.push(c);
+            }
+            sb.append(s.getName()).append('=').append(n).append(" arch/").append(size / 1024).append(" KB; ");
+        }
+        return sb.toString();
+    }
+
+    /**
+     * YouTube exige ejecutar JavaScript para obtener los enlaces de descarga. Sin un motor de
+     * JavaScript rápido, yt-dlp usa su intérprete propio (muy lento en el teléfono) o descarga
+     * frenado. La biblioteca trae QuickJS (libqjs.so): si existe y esta versión de yt-dlp
+     * admite --js-runtimes (desde 2025.11.12), se le indica explícitamente.
+     */
+    private static String jsRuntime() {
+        if (jsRuntimeResolved) return jsRuntimeArg;
+        synchronized (DownloadEngine.class) {
+            if (jsRuntimeResolved) return jsRuntimeArg;
+            String arg = "";
+            try {
+                Context app = appContext;
+                File qjs = new File(app.getApplicationInfo().nativeLibraryDir, "libqjs.so");
+                if (qjs.isFile() && versionAtLeast(app, 2025, 11, 12)) {
+                    arg = "quickjs:" + qjs.getAbsolutePath();
+                }
+            } catch (Throwable ignored) {}
+            jsRuntimeArg = arg;
+            jsRuntimeResolved = true;
+            return arg;
+        }
+    }
+
+    /** Compara la versión de yt-dlp (AAAA.MM.DD...) sin depender de la firma exacta de la biblioteca. */
+    private static boolean versionAtLeast(Context app, int y, int m, int d) {
+        try {
+            Object inst = YoutubeDL.getInstance();
+            String v = null;
+            for (Method me : YoutubeDL.class.getMethods()) {
+                if (me.getName().equals("version") && me.getParameterTypes().length == 1) {
+                    Object r = me.invoke(inst, app);
+                    v = r != null ? r.toString() : null;
+                    break;
+                }
+            }
+            if (v == null) return false;
+            java.util.regex.Matcher mt = java.util.regex.Pattern.compile("(\\d{4})\\.(\\d{1,2})\\.(\\d{1,2})").matcher(v);
+            if (!mt.find()) return false;
+            long have = Integer.parseInt(mt.group(1)) * 10000L + Integer.parseInt(mt.group(2)) * 100L + Integer.parseInt(mt.group(3));
+            return have >= y * 10000L + m * 100L + d;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Tras actualizar yt-dlp se vuelve a comprobar si admite --js-runtimes. */
+    private static void forgetJsRuntime() { jsRuntimeResolved = false; }
+
     public static boolean isReady() { return ready; }
 
     public static String getInitError() { return initError; }
@@ -89,8 +168,14 @@ public final class DownloadEngine {
         request.addOption("--dump-single-json");
         request.addOption("--no-warnings");
         request.addOption("--flat-playlist");
+        if (cacheDir != null) request.addOption("--cache-dir", cacheDir.getAbsolutePath());
+        String jsFetch = jsRuntime();
+        if (!jsFetch.isEmpty()) request.addOption("--js-runtimes", jsFetch);
+        // Un video dentro de una lista se analiza solo, salvo que se hayan pedido listas completas.
+        if (!DownloadPrefs.playlist(ctx)) request.addOption("--no-playlist");
         YoutubeDLResponse response = YoutubeDL.getInstance().execute(request);
-        JSONObject json = new JSONObject(response.getOut());
+        String out = response.getOut();
+        JSONObject json = new JSONObject(out);
 
         Info info = new Info();
         info.title = json.optString("title", url);
@@ -98,14 +183,74 @@ public final class DownloadEngine {
         info.durationSeconds = (long) json.optDouble("duration", 0);
         info.thumbnail = json.optString("thumbnail", "");
         info.isPlaylist = "playlist".equals(json.optString("_type"));
+        // El análisis completo se guarda: la descarga lo reutiliza y se salta el segundo análisis.
+        if (!info.isPlaylist && out.length() < 8_000_000) saveInfo(ctx, url, out);
         return info;
+    }
+
+    // ── Análisis guardado ─────────────────────────────────────────────────────
+
+    private static final long INFO_MAX_AGE_MS = 20 * 60 * 1000L;   // los enlaces de descarga caducan
+
+    private static File infoFile(Context ctx, String url) {
+        File dir = new File(ctx.getApplicationContext().getCacheDir(), "ytdlp-info");
+        String name;
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest(url.getBytes("UTF-8"))) sb.append(String.format("%02x", b));
+            name = sb.toString();
+        } catch (Exception e) {
+            name = Integer.toHexString(url.hashCode());
+        }
+        return new File(dir, name + ".json");
+    }
+
+    private static void saveInfo(Context ctx, String url, String json) {
+        try {
+            File f = infoFile(ctx, url);
+            File dir = f.getParentFile();
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+            File[] old = dir.listFiles();      // limpieza de análisis viejos
+            if (old != null) for (File o : old) {
+                if (System.currentTimeMillis() - o.lastModified() > INFO_MAX_AGE_MS) o.delete();
+            }
+            try (java.io.OutputStreamWriter w = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(f), "UTF-8")) {
+                w.write(json);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /** El análisis guardado de ese enlace si es reciente y sirve para esa descarga; si no, null. */
+    private static File freshInfo(Context ctx, DownloadItem item) {
+        if (item.options.playlist) return null;
+        File f = infoFile(ctx, item.url);
+        if (!f.isFile() || f.length() == 0) return null;
+        return System.currentTimeMillis() - f.lastModified() <= INFO_MAX_AGE_MS ? f : null;
+    }
+
+    public static boolean hasFreshInfo(Context ctx, DownloadItem item) { return freshInfo(ctx, item) != null; }
+
+    /** Miniatura de YouTube conocida solo con el enlace (sin esperar al análisis); null si no es YouTube. */
+    public static String guessThumbnail(String url) {
+        if (url == null) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                "(?:youtu\\.be/|youtube\\.com/(?:watch\\?(?:[^#]*&)?v=|shorts/|embed/|live/))([A-Za-z0-9_-]{11})")
+                .matcher(url);
+        return m.find() ? "https://i.ytimg.com/vi/" + m.group(1) + "/hqdefault.jpg" : null;
     }
 
     // ── Descarga ──────────────────────────────────────────────────────────────
 
-    private static YoutubeDLRequest buildRequest(DownloadItem item, File workDir, boolean aria2) {
+    private static YoutubeDLRequest buildRequest(DownloadItem item, File workDir, boolean aria2,
+                                                 File info, boolean noJs) {
         DownloadOptions o = item.options;
-        YoutubeDLRequest r = new YoutubeDLRequest(item.url);
+        // Con análisis guardado no se vuelve a analizar el enlace: se descarga directo.
+        YoutubeDLRequest r = info != null ? new YoutubeDLRequest(new ArrayList<String>())
+                : new YoutubeDLRequest(item.url);
+        if (info != null) r.addOption("--load-info-json", info.getAbsolutePath());
 
         r.addOption("-o", new File(workDir, "%(title).150B.%(ext)s").getAbsolutePath());
         r.addOption("--windows-filenames");   // evita caracteres que dan problemas en nombres de archivo
@@ -113,7 +258,13 @@ public final class DownloadEngine {
         r.addOption("-N", "8");               // fragmentos en paralelo (descarga nativa)
         // Si YouTube frena la velocidad, yt-dlp vuelve a pedir el enlace en vez de seguir lento.
         r.addOption("--throttled-rate", "100K");
-        r.addOption("--no-cache-dir");
+        String js = jsRuntime();
+        if (!js.isEmpty()) r.addOption("--js-runtimes", js);
+        // (Desactivado: android_vr solo da formato 18 con video.) Cliente que entrega el audio sin resolver el desafío de JavaScript
+        // (en el teléfono eso tarda ~20 s). Si falla, el siguiente intento usa el normal.
+        if (noJs) r.addOption("--extractor-args", "youtube:player_client=android_vr");
+        // Con caché, el análisis del reproductor de YouTube se hace una vez y se reutiliza.
+        if (cacheDir != null) r.addOption("--cache-dir", cacheDir.getAbsolutePath());
         if (aria2) {
             r.addOption("--downloader", "libaria2c.so");
             r.addOption("--downloader-args", "aria2c:-c -j 8 -x 8 -s 8 -k 1M --summary-interval=1");
@@ -125,7 +276,14 @@ public final class DownloadEngine {
         if (o.rateLimit != null && !o.rateLimit.isEmpty()) r.addOption("--limit-rate", o.rateLimit);
 
         if (!item.video) {
-            r.addOption("-f", "bestaudio/best");
+            // Se elige un audio que ya venga en el formato pedido: así ffmpeg solo lo copia a un
+            // contenedor nuevo (instantáneo) en vez de recodificarlo (lento). M4A y Opus son los
+            // formatos nativos de YouTube.
+            String pick;
+            if ("m4a".equals(o.audioFormat)) pick = "bestaudio[ext=m4a]/bestaudio/best";
+            else if ("opus".equals(o.audioFormat)) pick = "bestaudio[acodec=opus]/bestaudio/best";
+            else pick = "bestaudio/best";
+            r.addOption("-f", pick);
             r.addOption("-x");
             r.addOption("--audio-format", o.audioFormat);
             r.addOption("--audio-quality", o.audioQuality);
@@ -155,10 +313,11 @@ public final class DownloadEngine {
 
     /** Descarga a {@code workDir}. Bloquea hasta terminar; usar en un hilo de trabajo. */
     public static void run(Context ctx, DownloadItem item, String processId, File workDir,
-                           boolean aria2, Progress progress) throws Exception {
+                           boolean aria2, boolean reuseInfo, boolean noJs, Progress progress) throws Exception {
         init(ctx);
         if (!ready) throw new IllegalStateException(initError != null ? initError : "Motor no iniciado");
-        YoutubeDLRequest request = buildRequest(item, workDir, aria2 && aria2Ready);
+        YoutubeDLRequest request = buildRequest(item, workDir, aria2 && aria2Ready,
+                reuseInfo ? freshInfo(ctx, item) : null, noJs);
         YoutubeDL.getInstance().execute(request, processId,
                 (percent, eta, line) -> {
                     progress.onProgress(percent, eta, line);
@@ -234,6 +393,7 @@ public final class DownloadEngine {
             Object channel = findChannel(types[1], nightly);
             try {
                 Object result = m.invoke(instance, ctx.getApplicationContext(), channel);
+                forgetJsRuntime();
                 return String.valueOf(result);
             } catch (InvocationTargetException e) {
                 Throwable cause = e.getCause() != null ? e.getCause() : e;

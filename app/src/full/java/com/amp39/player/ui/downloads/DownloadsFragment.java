@@ -46,6 +46,7 @@ public class DownloadsFragment extends SectionFragment {
 
     private static final String ARG_STANDALONE = "standalone";
 
+    private static final int RECENT_LIMIT = 3;
     private static final Pattern URL = Pattern.compile("https?://\\S+");
 
     private TextInputEditText link;
@@ -103,7 +104,7 @@ public class DownloadsFragment extends SectionFragment {
             openScreen(DownloadSettingsActivity.class);
         });
         DownloadQueue.getInstance().load(requireContext());
-        findViewById(R.id.dl_clear).setOnClickListener(v -> confirmClearHistory());
+        findViewById(R.id.dl_history).setOnClickListener(v -> openScreen(DownloadHistoryActivity.class));
 
         adapter = new DownloadsAdapter(new DownloadsAdapter.Listener() {
             @Override public void onCancel(long id) { DownloadQueue.getInstance().cancel(requireContext(), id); }
@@ -113,9 +114,19 @@ public class DownloadsFragment extends SectionFragment {
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
         DownloadQueue.getInstance().getItems().observe(getViewLifecycleOwner(), items -> {
-            adapter.submit(items);
-            empty.setVisibility(items == null || items.isEmpty() ? View.VISIBLE : View.GONE);
+            // Aquí solo se ven las últimas 3 (y siempre las que están en curso); el resto,
+            // en la pantalla de historial.
+            List<DownloadItem> shown = new java.util.ArrayList<>();
+            if (items != null) {
+                int active = 0;
+                for (DownloadItem it : items) if (it.isActive()) active++;
+                int limit = Math.max(RECENT_LIMIT, active);
+                for (int i = 0; i < items.size() && i < limit; i++) shown.add(items.get(i));
+            }
+            adapter.submit(shown);
+            empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
         });
+        setupAutoAnalyze();
 
         updateDestination();
         handleSharedText(requireActivity().getIntent());
@@ -134,6 +145,7 @@ public class DownloadsFragment extends SectionFragment {
 
     @Override
     public void onDestroyView() {
+        auto.removeCallbacksAndMessages(null);
         root = null;
         super.onDestroyView();
     }
@@ -178,11 +190,43 @@ public class DownloadsFragment extends SectionFragment {
 
     // ── Vista previa ──────────────────────────────────────────────────────────
 
-    private void analyze() {
+    private final android.os.Handler auto = new android.os.Handler(android.os.Looper.getMainLooper());
+    private String analyzedUrl;
+
+    /** El enlace se analiza solo al pegarlo o escribirlo: cuando se pulsa Descargar ya está listo. */
+    private void setupAutoAnalyze() {
+        link.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable e) {
+                auto.removeCallbacksAndMessages(null);
+                String url = currentUrl();
+                if (url == null) {
+                    analyzedUrl = null;
+                    previewInfo = null;
+                    if (previewCard != null) previewCard.setVisibility(View.GONE);
+                    return;
+                }
+                linkLayout.setError(null);
+                if (url.equals(analyzedUrl)) return;
+                auto.postDelayed(() -> {
+                    if (isAdded() && root != null && url.equals(currentUrl()) && DownloadEngine.isReady()) {
+                        analyzedUrl = url;
+                        analyze(true);
+                    }
+                }, 500);
+            }
+        });
+    }
+
+    private void analyze() { analyze(false); }
+
+    private void analyze(boolean silent) {
         final String url = currentUrl();
-        if (url == null) { linkLayout.setError(getString(R.string.dl_invalid_link)); return; }
+        if (url == null) { if (!silent) linkLayout.setError(getString(R.string.dl_invalid_link)); return; }
         linkLayout.setError(null);
-        if (!engineReady()) return;
+        if (silent ? !DownloadEngine.isReady() : !engineReady()) return;
+        analyzedUrl = url;
 
         analyzeBtn.setEnabled(false);
         analyzeBtn.setText(R.string.dl_analyzing);
@@ -199,7 +243,10 @@ public class DownloadsFragment extends SectionFragment {
                 if (root != screen || !isAdded()) return;
                 analyzeBtn.setEnabled(true);
                 analyzeBtn.setText(R.string.dl_analyze);
+                if (!url.equals(currentUrl())) return;       // el enlace cambió mientras se analizaba
                 if (result == null) {
+                    analyzedUrl = null;
+                    if (silent) return;                       // el análisis automático no molesta con avisos
                     String shortErr = err != null && err.length() > 160 ? err.substring(0, 160) + "…" : err;
                     Toast.makeText(app, app.getString(R.string.dl_analyze_failed, shortErr), Toast.LENGTH_LONG).show();
                     return;
@@ -280,18 +327,9 @@ public class DownloadsFragment extends SectionFragment {
         DownloadQueue.getInstance().enqueue(requireContext(), url, isVideo(),
                 preview != null ? preview.title : null, preview != null ? preview.thumbnail : null);
         Toast.makeText(requireContext(), R.string.dl_queued, Toast.LENGTH_SHORT).show();
+        analyzedUrl = null;
         link.setText("");
         previewCard.setVisibility(View.GONE);
-    }
-
-    private void confirmClearHistory() {
-        new com.amp39.player.ui.theme.DynamicDialogBuilder(requireContext())
-                .setTitle(R.string.dl_clear)
-                .setMessage(R.string.dl_clear_msg)
-                .setPositiveButton(R.string.dl_clear,
-                        (d, w) -> DownloadQueue.getInstance().clearFinished(requireContext()))
-                .setNegativeButton(R.string.cancel, null)
-                .show();
     }
 
     private void showRightsNotice() {

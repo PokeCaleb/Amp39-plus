@@ -17,6 +17,8 @@ public final class DownloadItem {
     public volatile String error;
     /** Miniatura: dirección web o ruta de un archivo local (null si aún no se conoce). */
     public volatile String thumbnail;
+    /** Dirección (content://) del archivo guardado, para compartirlo; null si aún no existe. */
+    public volatile String fileUri;
     public volatile boolean cancelRequested = false;
     public volatile String processId;
     /** Sube con cada reintento: así un intento anterior sabe que ya no manda. */

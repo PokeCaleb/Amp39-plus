@@ -22,6 +22,16 @@
     <string name="dl_rights_msg">Tú decides qué descargar y eres responsable de ello. Respeta los derechos de autor, las leyes de tu país y las condiciones del sitio de origen.</string>
     <string name="dl_rights_ok">Entendido</string>
     <string name="dl_notice">Amp39 es software libre. No incluye ni distribuye contenido: solo descarga lo que tú indiques.</string>
+    <string name="dl_history_search_hint">Buscar en las descargas</string>
+    <string name="dl_filter_audio">Audio</string>
+    <string name="dl_filter_video">Video</string>
+    <string name="dl_history_empty">No hay descargas que coincidan</string>
+    <string name="dl_opt_delete">Eliminar</string>
+    <string name="dl_opt_share">Compartir</string>
+    <string name="dl_opt_copy">Copiar enlace</string>
+    <string name="dl_link_copied">Enlace copiado</string>
+    <string name="dl_delete_msg">Se quitará del historial. El archivo ya descargado no se borra.</string>
+    <string name="dl_share_failed">No se pudo compartir el archivo</string>
     <string name="dl_list_title">Historial de descargas</string>
     <string name="dl_list_empty">Aún no hay descargas.</string>
     <string name="dl_clear">Borrar historial</string>

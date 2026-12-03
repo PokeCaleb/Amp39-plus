@@ -77,6 +77,7 @@ public class SongsFragment extends SectionFragment implements SongsAdapter.OnSon
     private SongsAdapter searchAdapter;
     private OnBackPressedCallback closeSearchOnBack;
     private SongsViewModel viewModel;
+    private boolean scrollTopPending = false;   // tras actualizar y encontrar canciones nuevas
     private List<Song> allSongs = new ArrayList<>();   // full unfiltered+sorted list
     private String currentQuery = "";
     private int currentSort = SongOrder.ALL;
@@ -386,13 +387,20 @@ public class SongsFragment extends SectionFragment implements SongsAdapter.OnSon
                     : added == 1 ? getString(R.string.refresh_done_one)
                     : getString(R.string.refresh_done_many, added);
             Snackbar.make(snackbarHost(), result, Snackbar.LENGTH_LONG).show();
+            if (added > 0) {
+                // Con canciones nuevas, la lista vuelve al inicio para que se vean enseguida.
+                scrollTopPending = true;
+                applySort(true);
+                binding.getRoot().postDelayed(() -> scrollTopPending = false, 2500);
+            }
         }));
     }
 
     private void observeViewModel() {
         viewModel.getSongs().observe(getViewLifecycleOwner(), songs -> {
             allSongs = songs != null ? songs : new ArrayList<>();
-            applySort(false);
+            // Justo después de una actualización con novedades, la lista llega aquí y se sube al inicio.
+            applySort(scrollTopPending);
             if (isSearching()) applySearch();
         });
     }

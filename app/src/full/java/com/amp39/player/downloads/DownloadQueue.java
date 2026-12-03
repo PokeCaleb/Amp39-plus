@@ -49,6 +49,7 @@ public final class DownloadQueue {
                             o.getBoolean("video"), DownloadPrefs.snapshot(ctx));
                     item.title = o.optString("title", item.url);
                     item.date = o.optLong("date", 0L);
+                    item.fileUri = o.has("file") ? o.getString("file") : null;
                     item.thumbnail = o.has("thumb") ? o.getString("thumb") : null;
                     // Una miniatura temporal que ya no existe no se puede mostrar.
                     if (item.thumbnail != null && item.thumbnail.startsWith("/")
@@ -83,6 +84,7 @@ public final class DownloadQueue {
                 o.put("status", item.status.name());
                 if (item.error != null) o.put("error", item.error);
                 if (item.thumbnail != null) o.put("thumb", item.thumbnail);
+                if (item.fileUri != null) o.put("file", item.fileUri);
                 array.put(o);
             }
         } catch (JSONException e) {
@@ -109,6 +111,8 @@ public final class DownloadQueue {
             item = new DownloadItem(ids.getAndIncrement(), url, video, DownloadPrefs.snapshot(ctx));
             if (title != null && !title.isEmpty()) item.title = title;
             if (thumbnail != null && !thumbnail.isEmpty()) item.thumbnail = thumbnail;
+            // La miniatura de YouTube se conoce al instante con solo el enlace.
+            else item.thumbnail = DownloadEngine.guessThumbnail(url);
             items.add(0, item);
         }
         save(ctx);
@@ -187,6 +191,17 @@ public final class DownloadQueue {
         save(ctx);
         publish();
         DownloadService.start(ctx);
+    }
+
+    /** Quita una descarga del historial (cancelándola si seguía en curso). No borra el archivo. */
+    public void remove(Context ctx, long id) {
+        cancel(ctx, id);       // no hace nada si ya terminó
+        synchronized (this) {
+            Iterator<DownloadItem> iterator = items.iterator();
+            while (iterator.hasNext()) if (iterator.next().id == id) { iterator.remove(); break; }
+        }
+        save(ctx);
+        publish();
     }
 
     /** Borra el historial (no toca los archivos descargados). */
