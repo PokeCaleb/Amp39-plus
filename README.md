@@ -87,13 +87,7 @@ La pantalla principal resume tu actividad de escucha. Mientras carga, muestra bl
 
 Al tocar cualquiera de estas listas se abre su propia pantalla, que funciona como una lista de reproducción: ves todas las canciones, las reproduces y usas sus mismas opciones.
 
-![Inicio](docs/img/inicio.png)
-
-*Espacio para la captura de Inicio. Descripción sugerida: secciones de mezclas, recientes y resumen de escucha.*
-
-![Coleccion](docs/img/coleccion.png)
-
-*Espacio para la captura de una colección abierta desde Inicio.*
+<img src="docs/img/inicio.png" width="300"/> <img src="docs/img/coleccion.png" width="300"/>
 
 ### Canciones
 
@@ -107,9 +101,7 @@ Todas las canciones de tu biblioteca en una sola lista.
   - Al cambiar el nombre, la app pregunta si también quieres guardarlo en la etiqueta del archivo original.
   - Al eliminar, puedes elegir entre quitarla solo de la app o borrar el archivo del dispositivo, con confirmación.
 
-![Canciones](docs/img/canciones.png)
-
-*Espacio para la captura de la lista de canciones. Descripción sugerida: búsqueda, filtros y botón para ubicar la canción actual.*
+<img src="docs/img/canciones.png" width="300"/>
 
 ### Listas de reproducción
 
@@ -119,21 +111,13 @@ Todas las canciones de tu biblioteca en una sola lista.
 - Reordena arrastrando. El cambio también se aplica a la cola cuando estás reproduciendo esa lista.
 - Quita canciones con el menú de cada una.
 
-![Listas](docs/img/listas.png)
-
-*Espacio para la captura de las listas de reproducción.*
-
-![Lista detalle](docs/img/lista-detalle.png)
-
-*Espacio para la captura del detalle de una lista, con el reordenamiento.*
+<img src="docs/img/listas.png" width="300"/> <img src="docs/img/lista-detalle.png" width="300"/>
 
 ### Favoritos
 
 Las canciones que marcas con el corazón se juntan aquí. Tiene las mismas opciones que la lista principal y su propio botón para ubicar la canción actual.
 
-![Favoritos](docs/img/favoritos.png)
-
-*Espacio para la captura de Favoritos.*
+<img src="docs/img/favoritos.png" width="300"/>
 
 ### Descargas
 
@@ -153,9 +137,7 @@ Detalles que conviene conocer:
 - **Descargas recientes:** la pantalla muestra solo las últimas tres. El resto está en el historial.
 - **Aviso de derechos:** antes de la primera descarga se muestra un recordatorio sobre derechos de autor y leyes locales.
 
-![Descargas](docs/img/descargas.png)
-
-*Espacio para la captura de la pantalla de Descargas. Descripción sugerida: campo de enlace, vista previa, selector de audio o video y últimas tres descargas.*
+<img src="docs/img/descargas.png" width="300"/>
 
 ### Historial de descargas
 
@@ -170,9 +152,7 @@ Se abre desde el botón **Historial de descargas** de la pantalla anterior. Mues
 - **Borrar historial:** limpia las descargas terminadas, fallidas y canceladas, sin tocar los archivos.
 - Botón para volver a la pantalla anterior.
 
-![Historial descargas](docs/img/historial-descargas.png)
-
-*Espacio para la captura del historial. Descripción sugerida: lista completa con filtro, búsqueda y menú de opciones.*
+<img src="docs/img/historial-descargas.png" width="300"/>
 
 ### Ajustes de descarga
 
@@ -202,9 +182,7 @@ Se abre desde el botón **Historial de descargas** de la pantalla anterior. Mues
 
 Un detalle de rendimiento: para M4A y Opus la app pide a YouTube un audio que ya viene en ese formato, de modo que no hace falta recodificarlo. Aun así, la primera fase de cada descarga de YouTube puede tardar unos segundos porque hay que resolver un desafío de JavaScript. Si analizas el enlace antes de descargar, ese trabajo se hace una sola vez y la descarga lo reutiliza.
 
-![Ajustes descarga](docs/img/ajustes-descarga.png)
-
-*Espacio para la captura de los ajustes de descarga.*
+<img src="docs/img/ajustes-descarga.png" width="300"/>
 
 ### Reproductor
 
@@ -219,17 +197,7 @@ La pantalla de reproducción completa y el mini reproductor que acompaña al res
 - Reproducción en segundo plano con controles en la notificación y la pantalla de bloqueo.
 - **Colores según la carátula:** la interfaz toma los tonos de la imagen de la canción.
 
-![Reproductor](docs/img/reproductor.png)
-
-*Espacio para la captura del reproductor. Descripción sugerida: carátula, controles y gesto de deslizamiento.*
-
-![Mini reproductor](docs/img/mini-reproductor.png)
-
-*Espacio para la captura del mini reproductor durante un deslizamiento.*
-
-![Temporizador](docs/img/temporizador.png)
-
-*Espacio para la captura del temporizador de apagado.*
+<img src="docs/img/reproductor.png" width="300"/> <img src="docs/img/mini-reproductor.png" width="300"/> <img src="docs/img/temporizador.png" width="300"/>
 
 ### Cola de reproducción
 
@@ -238,9 +206,7 @@ La pantalla de reproducción completa y el mini reproductor que acompaña al res
 - Desliza para quitar una canción de la cola.
 - Desde cualquier canción puedes elegir **Reproducir a continuación** o **Agregar a la cola**.
 
-![Cola](docs/img/cola.png)
-
-*Espacio para la captura de la cola de reproducción.*
+<img src="docs/img/cola.png" width="300"/>
 
 ### Letras
 
@@ -252,9 +218,7 @@ La app busca la letra de la canción en este orden:
 
 Admite texto simple y formato `.lrc`. Si la letra está sincronizada, se resalta la línea que va sonando. Puedes pegar o editar una letra y quitar la guardada cuando quieras.
 
-![Letras](docs/img/letras.png)
-
-*Espacio para la captura de la letra sincronizada.*
+<img src="docs/img/letras.png" width="300"/>
 
 ### Ecualizador
 
@@ -265,9 +229,7 @@ Admite texto simple y formato `.lrc`. Si la letra está sincronizada, se resalta
 
 Si el dispositivo no admite ecualizador, la pantalla lo indica.
 
-![Ecualizador](docs/img/ecualizador.png)
-
-*Espacio para la captura del ecualizador.*
+<img src="docs/img/ecualizador.png" width="300"/>
 
 ### Ajustes
 
@@ -281,13 +243,7 @@ Reúne la personalización y el resto de la configuración.
 - **Acerca de y licencias:** versión y licencias de código abierto.
 - **Apagar:** detiene la música y cierra la app por completo.
 
-![Ajustes](docs/img/ajustes.png)
-
-*Espacio para la captura de Ajustes.*
-
-![Temas](docs/img/temas.png)
-
-*Espacio para la captura del selector de temas.*
+<img src="docs/img/ajustes.png" width="300"/> <img src="docs/img/temas.png" width="300"/>
 
 ### Carpetas
 
@@ -297,9 +253,7 @@ Aquí cambias en cualquier momento las tres ubicaciones: música, descargas de m
 - Si eliges otra carpeta para las descargas de música, esas canciones no se verán en la biblioteca.
 - Guardar los videos en la carpeta de música los mezcla con tus canciones, por lo que se pide confirmación.
 
-![Carpetas](docs/img/carpetas.png)
-
-*Espacio para la captura de la pantalla de carpetas.*
+<img src="docs/img/carpetas.png" width="300"/>
 
 ### Respaldo
 
@@ -312,17 +266,13 @@ Permite exportar y restaurar los datos que viven únicamente en la app:
 
 Si desinstalas sin hacer un respaldo, esos datos se pierden. Los nombres que guardaste también en la etiqueta del archivo de audio sí sobreviven.
 
-![Respaldo](docs/img/respaldo.png)
-
-*Espacio para la captura de la pantalla de respaldo.*
+<img src="docs/img/respaldo.png" width="300"/>
 
 ### Widget
 
 Un widget para la pantalla de inicio con carátula, anterior, reproducir o pausar y siguiente. Al tocarlo se abre la app.
 
-![Widget](docs/img/widget.png)
-
-*Espacio para la captura del widget.*
+<img src="docs/img/widget.png" width="300"/>
 
 ---
 
